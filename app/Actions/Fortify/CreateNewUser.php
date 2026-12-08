@@ -15,7 +15,10 @@ use Laravel\Fortify\Contracts\CreatesNewUsers;
  * Valgono le stesse regole dell'accesso con Google:
  *  - solo email della scuola (@donboscosandona.it);
  *  - l'allievo sceglie la sua classe (4B o IFTS);
- *  - l'account nasce "approvato": si entra subito, senza l'approvazione del prof (decisione del 01/12).
+ *  - l'account nasce "approvato": niente approvazione del prof (decisione del 01/12);
+ *  - prima di entrare si conferma l'email con il link che arriva per posta (Fortify, emailVerification):
+ *    così nessuno può registrarsi con l'email di un compagno. Senza server di posta (MAIL_MAILER=log)
+ *    il messaggio con il link finisce in storage/logs/laravel.log.
  */
 class CreateNewUser implements CreatesNewUsers
 {
@@ -39,9 +42,8 @@ class CreateNewUser implements CreatesNewUsers
             'classe.in' => 'Classe non valida.',
         ])->validate();
 
-        // Sicurezza: con email e password nessuno dimostra che l'indirizzo è davvero suo (non c'è un server di posta).
-        // Per questo chi si registra qui è SEMPRE uno studente, anche con un'email della lista QUEST_ADMIN_EMAILS:
-        // il prof diventa admin solo entrando con Google, che verifica di chi è l'email.
+        // Sicurezza: chi si registra qui è SEMPRE uno studente, anche con un'email della lista QUEST_ADMIN_EMAILS:
+        // il prof diventa admin solo entrando con Google, che garantisce di chi è l'email.
         $user = User::create([
             'name' => $input['name'],
             'email' => Str::lower($input['email']),
@@ -52,8 +54,8 @@ class CreateNewUser implements CreatesNewUsers
             'status' => 'approvato',
         ]);
 
-        // Niente email di verifica: basta l'email della scuola (e sul PC della demo non c'è un server di posta).
-        $user->forceFill(['email_verified_at' => now()])->save();
+        // L'email NON viene segnata come verificata: Fortify manda il link di conferma (evento Registered)
+        // e finché non lo si apre le pagine dell'app (middleware "verified") rimandano a "Verifica l'email".
 
         return $user;
     }

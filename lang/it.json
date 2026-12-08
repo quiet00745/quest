@@ -107,5 +107,12 @@
     "login using a recovery code": "accedi con un codice di recupero",
     "login using an authentication code": "accedi con un codice di autenticazione",
     "or you can": "oppure puoi",
-    "or, enter the code manually": "oppure inserisci il codice a mano"
+    "or, enter the code manually": "oppure inserisci il codice a mano",
+    "Verify Email Address": "Conferma l'indirizzo email",
+    "Please click the button below to verify your email address.": "Tocca il pulsante qui sotto per confermare il tuo indirizzo email.",
+    "If you did not create an account, no further action is required.": "Se non hai creato un account su Quest, puoi ignorare questo messaggio.",
+    "Hello!": "Ciao!",
+    "Regards,": "A presto,",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Se il pulsante \":actionText\" non funziona, copia e incolla questo indirizzo nel browser:",
+    "All rights reserved.": "Tutti i diritti riservati."
 }
