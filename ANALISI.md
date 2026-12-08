@@ -57,7 +57,7 @@
 | Modello 3D | file .glb con licenza libera (Creative Commons) trovato dagli autori, mostrato con model-viewer, con i crediti dell'autore | modello creato in codice; nessun 3D |
 | Nomi dei visori | "Quest 3 · 1"…"Quest 3 · 4" e "Quest 2", con un campo modello; (30/11) ogni visore ha il **numero** scritto sull'etichetta: si prenota "Visore 3" e si prende quello con il 3 | nomi liberi |
 | Funzioni in più (01/12) | dall'elenco di 20 proposte gli autori hanno scelto le n. 7, 8, 9, 10, 15, 16, 17, 18, 19; ricarica dopo ogni uso, pagina Adesso pubblica senza nomi, chiusure per tutti o per una classe, export CSV + pagina stampabile | le altre 11 proposte (catalogo app, commenti, valutazioni, diario, registro azioni…) |
-| Prestito a casa: ritardo | l'admin segna la riconsegna; se il visore non torna in tempo il prestito risulta "in ritardo" e l'allievo non può più prenotare nessun visore | solo segnalazione |
+| Prestito a casa: ritardo | ~~blocco automatico allo scadere dell'orario~~ → **(08/12) niente è automatico**: il giorno della riconsegna il prof vede un avviso ("oggi deve riportarlo", "non l'ha riportato") e preme "Riportato bene" oppure "Non riportato"; con "Non riportato" il prestito risulta "in ritardo" e l'allievo non può più prenotare | blocco automatico; solo segnalazione |
 
 ## 4. Requisiti
 
@@ -91,8 +91,8 @@ Priorità: **M** = indispensabile (deve funzionare alla demo), **S** = important
 | R24 | La richiesta di prestito resta "in attesa" finché l'admin (o un subadmin con permesso) non la approva o la rifiuta | E12, E8 | S | Amministrazione → Prestiti (/admin/prestiti): Approva / Rifiuta |
 | R25 | Un allievo può avere al massimo 1 prestito a casa a settimana | E6, E12 | S | LoanService::request (max 1 prestito a settimana) |
 | R26 | Durante il prestito (dal ritiro alla riconsegna) il visore non è prenotabile per le pause | E12 | S | BookingService::isOnLoan (visore "In prestito" nella griglia) |
-| R27 | L'admin segna il visore come riconsegnato; se scade l'orario di riconsegna il prestito diventa "in ritardo" | E13 | S | Amministrazione → Prestiti: "Riconsegnato"; comando quest:check-loans ogni 5 minuti |
-| R28 | Un allievo con un prestito in ritardo viene bloccato e non può più prenotare nessun visore; le sue prenotazioni future vengono annullate con il motivo | E13 | S | LoanService::markOverdue (prestito in ritardo → allievo bloccato), BookingService::cancelFutureBookingsOf |
+| R27 | Il giorno della riconsegna il prof vede un avviso ("oggi deve riportarlo" / "non l'ha riportato") e preme "Riportato bene" per chiudere il prestito (08/12: niente scatta in automatico) | E13 | S | Amministrazione → Prestiti: avvisi e pulsante "Riportato bene"; dashboard del prof: "Da riportare oggi" e "Non riportati" |
+| R28 | Se il visore non è tornato il prof preme "Non riportato": il prestito diventa "in ritardo", l'allievo viene bloccato e non può più prenotare, e le sue prenotazioni future vengono annullate con il motivo | E13 | S | LoanService::markNotReturned (pulsante "Non riportato" del prof), BookingService::cancelFutureBookingsOf |
 | R29 | Anche l'admin (prof) può prenotare un visore per una pausa e chiedere un prestito a casa | E14 | M | pagina Prenota: il prof sceglie la classe e prenota (BookingService) |
 | R30 | Solo l'admin (prof) ha un pulsante "Sblocca" per togliere il blocco a un allievo | E15 | S | Amministrazione → Utenti → pulsante "Sblocca" (solo il prof) |
 | R31 | Ogni visore ha un modello (Meta Quest 3 o Meta Quest 2) e un numero, visibili nella griglia di prenotazione | E17 | S | campi headsets.model (quest3 / quest2) e headsets.number; nella app "Visore 1"…"Visore 5" |

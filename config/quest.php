@@ -19,4 +19,8 @@ return [
     'lessons_end' => env('QUEST_LESSONS_END', '14:00'),
     // Accesso demo: email e password funzionano solo per gli account di prova del seeder con questo dominio.
     'demo_domain' => env('QUEST_DEMO_DOMAIN', 'quest.test'),
+
+    // Pulsanti "Entra come Filippo" e "Entra come il prof" nella pagina di accesso: creano i dati di prova da soli
+    // e fanno entrare senza password. Da spegnere (QUEST_DEMO_ENABLED=false) quando l'app va in uso vero.
+    'demo_enabled' => (bool) env('QUEST_DEMO_ENABLED', true),
 ];

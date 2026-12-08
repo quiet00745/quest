@@ -24,7 +24,6 @@ new #[Title('Prestito a casa')] class extends Component {
 
     public function mount(LoanService $loans): void
     {
-        $loans->markOverdue();
         $this->date = $this->days()->first()['date'] ?? '';
     }
 

@@ -11,6 +11,7 @@ use App\Services\BookingNotAllowed;
 use App\Services\LoanService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -125,22 +126,53 @@ class LoanRulesTest extends TestCase
         $this->assertSame('riconsegnato', $loan->fresh()->status);
     }
 
-    public function test_se_non_lo_riporta_in_tempo_il_prestito_e_in_ritardo_e_l_allievo_e_bloccato(): void
+    public function test_l_app_avvisa_il_prof_ma_non_blocca_nessuno_da_sola(): void
     {
         $student = $this->student();
+        $prof = User::factory()->create(['role' => 'admin']);
         $loan = $this->loans->request($student, $this->headset(1), $this->monday);
-        $this->loans->approve(User::factory()->create(['role' => 'admin']), $loan);
+        $this->loans->approve($prof, $loan);
 
-        // Martedì alle 7:59 è ancora in tempo.
+        // Il giorno della riconsegna, prima delle 8:00: avviso "oggi deve riportarlo".
         $this->travelTo($this->monday->addDay()->setTime(7, 59));
-        $this->assertSame(0, $this->loans->markOverdue());
+        $this->assertTrue($loan->fresh()->isDueToday());
+        $this->assertFalse($loan->fresh()->isOverdue());
+        Livewire::actingAs($prof)->test('pages::admin.loans')->assertSee('Oggi deve riportarlo');
 
-        // Martedì alle 8:30 no.
+        // Dopo le 8:00: avviso "non l'ha riportato", ma nessun blocco automatico.
         $this->travelTo($this->monday->addDay()->setTime(8, 30));
-        $this->artisan('quest:check-loans')->assertSuccessful();
+        $this->assertTrue($loan->fresh()->isOverdue());
+        Livewire::actingAs($prof)->test('pages::admin.loans')->assertSee('doveva farlo')->assertSee('Non riportato');
+        $this->assertSame('approvato', $loan->fresh()->status);
+        $this->assertFalse($student->fresh()->isBlocked());
+    }
+
+    public function test_se_il_prof_preme_non_riportato_il_prestito_e_in_ritardo_e_l_allievo_e_bloccato(): void
+    {
+        $student = $this->student();
+        $prof = User::factory()->create(['role' => 'admin']);
+        $loan = $this->loans->request($student, $this->headset(1), $this->monday);
+        $this->loans->approve($prof, $loan);
+        $this->travelTo($this->monday->addDay()->setTime(8, 30));
+
+        Livewire::actingAs($prof)->test('pages::admin.loans')->call('notReturned', $loan->id);
 
         $this->assertSame('in_ritardo', $loan->fresh()->status);
         $this->assertTrue($student->fresh()->isBlocked());
+    }
+
+    public function test_se_il_prof_preme_riportato_bene_il_prestito_si_chiude_senza_blocchi(): void
+    {
+        $student = $this->student();
+        $prof = User::factory()->create(['role' => 'admin']);
+        $loan = $this->loans->request($student, $this->headset(1), $this->monday);
+        $this->loans->approve($prof, $loan);
+        $this->travelTo($this->monday->addDay()->setTime(8, 30));
+
+        Livewire::actingAs($prof)->test('pages::admin.loans')->call('returned', $loan->id);
+
+        $this->assertSame('riconsegnato', $loan->fresh()->status);
+        $this->assertFalse($student->fresh()->isBlocked());
     }
 
     public function test_l_allievo_annulla_solo_le_sue_richieste_in_attesa(): void

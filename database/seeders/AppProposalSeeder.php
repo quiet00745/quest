@@ -17,7 +17,7 @@ class AppProposalSeeder extends Seeder
 
         $proposals = [
             // autore, nome, prezzo, motivo, stato, chi l'ha votata
-            ['luca', 'Gioco di ritmo VR', 24.99, 'Divertente e si gioca in pochi minuti: perfetto per le pause.', 'in_attesa', ['luca', 'giulia', 'marco', 'andrea']],
+            ['filippo', 'Gioco di ritmo VR', 24.99, 'Divertente e si gioca in pochi minuti: perfetto per le pause.', 'in_attesa', ['filippo', 'giulia', 'marco', 'andrea']],
             ['andrea', 'Laboratorio di anatomia 3D', 19.99, 'Utile anche per le lezioni di scienze.', 'approvata', ['andrea', 'chiara', 'elena']],
             ['giulia', 'Esplorazione dello spazio', 9.99, 'Esperienza tranquilla, adatta a chi prova il visore la prima volta.', 'acquistata', ['giulia']],
             ['marco', 'Sparatutto online', 29.99, 'Molto popolare.', 'rifiutata', []],

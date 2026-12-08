@@ -148,7 +148,9 @@ new #[Title('Dashboard')] class extends Component {
 
         if ($user->hasPermission('approvare_prestiti')) {
             $items[] = ['label' => 'Prestiti da approvare', 'count' => Loan::where('status', 'in_attesa')->count(), 'route' => 'admin.loans', 'tone' => 'amber', 'icon' => 'clipboard-document-check'];
-            $items[] = ['label' => 'Visori da riavere', 'count' => Loan::whereIn('status', ['approvato', 'in_ritardo'])->whereNull('returned_at')->count(), 'route' => 'admin.loans', 'tone' => 'red', 'icon' => 'arrow-uturn-left'];
+            $items[] = ['label' => 'Da riportare oggi', 'count' => Loan::where('status', 'approvato')->whereNull('returned_at')->where('due_at', '>=', now())->whereDate('due_at', today())->count(), 'route' => 'admin.loans', 'tone' => 'amber', 'icon' => 'clock'];
+            $items[] = ['label' => 'Non riportati', 'count' => Loan::where('status', 'approvato')->whereNull('returned_at')->where('due_at', '<', now())->count(), 'route' => 'admin.loans', 'tone' => 'red', 'icon' => 'exclamation-circle'];
+            $items[] = ['label' => 'Visori da riavere', 'count' => Loan::whereIn('status', ['approvato', 'in_ritardo'])->whereNull('returned_at')->count(), 'route' => 'admin.loans', 'tone' => 'zinc', 'icon' => 'arrow-uturn-left'];
         }
         if ($user->hasPermission('gestire_visori')) {
             $items[] = ['label' => 'Visori non disponibili', 'count' => Headset::where('available', false)->count(), 'route' => 'admin.headsets', 'tone' => 'zinc', 'icon' => 'wrench-screwdriver'];
@@ -543,7 +545,7 @@ new #[Title('Dashboard')] class extends Component {
 
             @if ($loan = $this->openLoan)
                 @php
-                    $late = $loan->status === 'in_ritardo';
+                    $late = $loan->isLate();
                     $pickedUp = $loan->status !== 'in_attesa' && $loan->pickup_date->isPast() && ! $loan->pickup_date->isToday();
                     $steps = [
                         ['Richiesto', true],
@@ -577,7 +579,9 @@ new #[Title('Dashboard')] class extends Component {
                     @endforeach
                 </ol>
                 @if ($late)
-                    <p class="mt-4 text-sm font-medium text-rose-300">In ritardo: riportalo al più presto.</p>
+                    <p class="mt-4 text-sm font-medium text-rose-300">Doveva essere riportato: riportalo al più presto.</p>
+                @elseif ($loan->isDueToday())
+                    <p class="mt-4 text-sm font-medium text-amber-300">Oggi devi riportarlo, entro le {{ $loan->due_at->format('H:i') }}.</p>
                 @endif
             @else
                 <p class="mt-5 text-white/70">Nessun prestito aperto. Vuoi provare un visore a casa per una sera?</p>

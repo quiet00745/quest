@@ -20,10 +20,11 @@ class UserSeeder extends Seeder
             // Secondo amministratore (richiesto dagli autori il 01/12): stessi poteri del prof.
             ['Admin Quest', 'admin@quest.test', null, 'admin', null],
             ['Sara Bianchi', 'sara@quest.test', '4B', 'subadmin', ['approvare_prestiti', 'gestire_visori', 'gestire_utenti']],
-            ['Luca Rossi', 'luca@quest.test', '4B', 'studente', null],
             ['Giulia Verdi', 'giulia@quest.test', '4B', 'studente', null],
             ['Marco Neri', 'marco@quest.test', '4B', 'studente', null],
             ['Elena Gallo', 'elena@quest.test', '4B', 'studente', null],
+            // Filippo è l'allievo della demo (classe IFTS, a scuola da lunedì a mercoledì).
+            ['Filippo Marcon', 'filippo@quest.test', 'IFTS', 'studente', null],
             ['Andrea Costa', 'andrea@quest.test', 'IFTS', 'studente', null],
             ['Chiara Fontana', 'chiara@quest.test', 'IFTS', 'studente', null],
             ['Davide Greco', 'davide@quest.test', 'IFTS', 'studente', null],

@@ -11,8 +11,9 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 
 /**
- * Prestiti a casa di esempio: uno in attesa, uno riconsegnato, uno in ritardo
- * (con l'allievo bloccato, per provare il pulsante "Sblocca" del prof).
+ * Prestiti a casa di esempio: uno in attesa, uno riconsegnato, uno scaduto e non ancora riportato
+ * (il prof vede l'avviso e prova i pulsanti "Riportato bene" e "Non riportato"; con il secondo
+ * l'allievo viene bloccato e il prof lo può sbloccare dalla pagina Utenti).
  *
  * Le date seguono le stesse regole dell'app: il ritiro è in un giorno di scuola
  * della classe (R34) e la scadenza la calcola LoanService::dueAt, cioè l'inizio
@@ -53,7 +54,7 @@ class LoanSeeder extends Seeder
             ]);
         }
 
-        // In ritardo: Davide (IFTS) non l'ha riportato entro la scadenza, quindi è bloccato.
+        // Non riportato: Davide (IFTS) doveva riportarlo entro la scadenza. L'app non lo blocca da sola: avvisa il prof.
         // Si cerca all'indietro un giorno di ritiro la cui scadenza è già passata.
         $pickup = $this->schoolDay('IFTS', today()->subDay(), forward: false);
         while ($pickup && $loans->dueAt($pickup, 'IFTS')->isFuture()) {
@@ -61,16 +62,14 @@ class LoanSeeder extends Seeder
         }
         if ($pickup) {
             $due = $loans->dueAt($pickup, 'IFTS');
-            $davide = User::where('email', 'davide@quest.test')->first();
             Loan::create([
-                'user_id' => $davide->id,
+                'user_id' => User::where('email', 'davide@quest.test')->value('id'),
                 'headset_id' => $headset(3),
                 'pickup_date' => $pickup,
                 'due_at' => $due,
-                'status' => 'in_ritardo',
+                'status' => 'approvato',
                 'approved_by' => $prof->id,
             ]);
-            $davide->update(['blocked_at' => $due]);
         }
     }
 

@@ -27,8 +27,9 @@ class BookingSeeder extends Seeder
         $u = fn (string $name) => User::where('email', "{$name}@quest.test")->first();
 
         // Future: visori già occupati alla 2ª pausa del prossimo giorno di scuola.
-        $this->book($u('luca'), $q(1), $next4B, '4B', 2);
         $this->book($u('giulia'), $q(2), $next4B, '4B', 2);
+        // Filippo (IFTS, l'allievo della demo) ha già il visore 1 alla 2ª pausa del prossimo giorno di scuola dell'IFTS.
+        $this->book($u('filippo'), $q(1), $nextIfts, 'IFTS', 2);
         // Visore n° 4: il n° 3 è a casa di Davide (prestito in ritardo, vedi LoanSeeder) e risulterebbe occupato.
         $this->book($u('andrea'), $q(4), $nextIfts, 'IFTS', 2);
 

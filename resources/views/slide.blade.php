@@ -13,7 +13,7 @@
     Schermate vere (08/12): sulle slide con data-shot (3, 4, 6, 8) il visore si dissolve e nella sua metà
     c'è uno screenshot reale dell'app dentro una cornice (telefono o finestra del browser), con una didascalia.
     Gli screenshot sono in public/images/slide/ e si rifanno con l'app avviata e i dati di prova
-    (php artisan migrate:fresh --seed): luca@quest.test per le pagine dell'allievo, prof@quest.test per quelle admin.
+    (dati di prova creati dai pulsanti della pagina di accesso): filippo@quest.test (allievo IFTS) per le pagine dell'allievo, prof@quest.test per quelle admin.
 --}}
 @php
     use App\Models\Headset;
@@ -213,7 +213,7 @@
             <p class="{{ $label }}">Perché Quest</p>
             <h2 class="{{ $title }}">Non solo prenotazioni: tutto quello che serve ai visori.</h2>
             <dl class="mt-8 grid gap-x-8 gap-y-4 text-[clamp(0.9rem,1.15vw,1.15rem)] md:grid-cols-2">
-                <div><dt class="font-semibold text-lime">Portalo a casa</dt><dd class="mt-1 text-[#C7C7CC]">Una sera a settimana, con l'ok del prof.</dd></div>
+                <div><dt class="font-semibold text-lime">Portalo a casa</dt><dd class="mt-1 text-[#C7C7CC]">Una sera a settimana, con l'ok del prof. Il giorno della riconsegna il prof segna se è tornato.</dd></div>
                 <div><dt class="font-semibold text-lime">Adesso, in aula</dt><dd class="mt-1 text-[#C7C7CC]">Sul proiettore i visori liberi, in 3D, senza nomi.</dd></div>
                 <div><dt class="font-semibold text-lime">La classe sceglie le app</dt><dd class="mt-1 text-[#C7C7CC]">Proponi, i compagni votano, il prof compra.</dd></div>
                 <div><dt class="font-semibold text-lime">Visori sempre pronti</dt><dd class="mt-1 text-[#C7C7CC]">Segnalazioni, ricarica e pulizia dopo ogni uso.</dd></div>
@@ -274,10 +274,10 @@
             <ol class="mt-8 space-y-3 {{ $body }}">
                 @foreach ([
                     'La home: il visore 3D si muove mentre scorri.',
-                    'Luca (4B) entra: in dashboard c\'è la sua prenotazione.',
+                    'Filippo (IFTS) entra con un tocco: in dashboard c\'è la sua prenotazione.',
                     'Prenota: gli occupati non si toccano, un secondo visore l\'app lo rifiuta.',
-                    'Proposte: Luca propone un\'app e vota.',
-                    'Il prof cambia lo stato della proposta, segna un visore non disponibile e annulla una prenotazione.',
+                    'Proposte: Filippo propone un\'app e vota.',
+                    'Il prof cambia lo stato della proposta, vede l\'avviso di un visore non riportato e annulla una prenotazione.',
                 ] as $i => $step)
                     <li class="flex gap-4">
                         <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-lime font-display text-sm font-black text-black">{{ $i + 1 }}</span>
@@ -286,7 +286,7 @@
                 @endforeach
             </ol>
         </div>
-        <aside class="notes"><b>Demo dal PC · 3 min.</b> Filippo alla tastiera; Vasile racconta Luca, Filippo il prof. Prima: php artisan migrate:fresh --seed e php artisan serve. Account: luca@quest.test e prof@quest.test, password «password».</aside>
+        <aside class="notes"><b>Demo dal PC · 3 min.</b> Filippo alla tastiera; Vasile racconta Filippo, Filippo il prof. Prima: solo php artisan serve. Nella pagina di accesso i pulsanti «Entra come Filippo» e «Entra come il prof» creano i dati da soli («Ripristina i dati demo» li rimette come nuovi).</aside>
     </section>
 
     {{-- 8 · Per il prof — Filippo --}}
@@ -307,7 +307,7 @@
                 <li><span class="text-white">Orari a calendario:</span> le pause di 4B e IFTS per ogni trimestre.</li>
                 <li><span class="text-white">Utenti:</span> conferma o corregge la classe, nomina i subadmin e sceglie cosa possono fare.</li>
                 <li><span class="text-white">Prenotazioni:</span> vede quelle di tutti e le annulla se serve.</li>
-                <li><span class="text-white">Prestiti:</span> approva, segna la riconsegna, sblocca chi è in ritardo.</li>
+                <li><span class="text-white">Prestiti:</span> approva, il giorno della riconsegna preme «Riportato bene» o «Non riportato», sblocca chi è bloccato.</li>
                 <li><span class="text-white">Visori:</span> guasti, segnalazioni, ricarica e storico.</li>
                 <li><span class="text-white">Statistiche:</span> visori e orari più usati, esportazione Excel e PDF.</li>
             </ul>

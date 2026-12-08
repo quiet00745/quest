@@ -1582,3 +1582,9 @@ Controlla ci sia tutto e rispondi alle domande cosi mi preparo per domani e ogni
 Si ma la demo come gliela faccio vedere dato che la streammo dall'ipad.. è un pdf mica qualcosaltro e poi togli la riga non abbiamo ascoltato la 4b e ifts...
 
 ---
+
+## 2026-12-08 21:10 — Claude Code
+
+Ho letto nella slide 4 perché questo, e c'è scritto che se non lo riporti entro le 8 l'app ti blocca da sola. Non devi fare così, devi mettere che il prof quel giorno c'è un tasto dove c'è scritto se l'ha riportato bene, se no c'è tipo un avviso, guarda che non l'ha portato, oppure guarda che oggi deve portarlo, cose del genere. Quindi sistema questo fatto qua. Poi per i login non voglio usare PHP Artisan Migrate to Flash, metti qualcosa di statico per fare la versione demo. e metti Filippo della classe IFTS al posto di Luca della quarta B. e sotto le domande probabili scrivi anche le possibili domande del codice da spiegare, come ha detto il prof. Deve essere tutto facile da fare, decidere, e compilare e far vedere.
+
+---
