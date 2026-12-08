@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 {{--
     Slide della presentazione (mercoledì 9/12, prorogata dal 2/12), nello stesso stile dell'app.
-    Si proiettano dal tablet (pagina /slide) mentre la demo si fa dal PC.
+    Si mostrano dal tablet come PDF (slide.pdf): il sito non si avvia durante la presentazione, tutto si spiega con le slide.
     Dal vivo: http://localhost:8000/slide — frecce ← → (o swipe) per cambiare slide, N per le note, F per lo schermo intero.
     PDF: stampa del browser (una slide per pagina, 16:9) → slide.pdf nella radice del repository.
 
@@ -265,19 +265,19 @@
         <aside class="notes"><b>Filippo · 1 min.</b> Le regole stanno in app/Services/BookingService.php e LoanService.php.</aside>
     </section>
 
-    {{-- 7 · Demo — Vasile e Filippo --}}
+    {{-- 7 · Come funziona il sito — Vasile e Filippo --}}
     <section class="slide" data-model="right" data-theta="2190" data-phi="82" data-scale="1.05">
         <img src="{{ asset('images/quest3-render.webp') }}" alt="" class="print-headset absolute top-[12%] right-[3%] hidden h-[76%] w-[44%] object-contain">
         <div class="slide-body">
-            <p class="{{ $label }}">Demo</p>
-            <h2 class="{{ $title }}">Proviamola.</h2>
+            <p class="{{ $label }}">Come funziona</p>
+            <h2 class="{{ $title }}">Il sito, passo per passo.</h2>
             <ol class="mt-8 space-y-3 {{ $body }}">
                 @foreach ([
                     'La home: il visore 3D si muove mentre scorri.',
-                    'Filippo (IFTS) entra con un tocco: in dashboard c\'è la sua prenotazione.',
+                    'L\'allievo entra con Google: in dashboard c\'è la sua prenotazione, con il conto alla rovescia.',
                     'Prenota: gli occupati non si toccano, un secondo visore l\'app lo rifiuta.',
-                    'Proposte: Filippo propone un\'app e vota.',
-                    'Il prof cambia lo stato della proposta, vede l\'avviso di un visore non riportato e annulla una prenotazione.',
+                    'Proposte: l\'allievo propone un\'app e vota.',
+                    'Il prof cambia lo stato delle proposte, vede l\'avviso di un visore non riportato e può annullare una prenotazione.',
                 ] as $i => $step)
                     <li class="flex gap-4">
                         <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-lime font-display text-sm font-black text-black">{{ $i + 1 }}</span>
@@ -286,7 +286,7 @@
                 @endforeach
             </ol>
         </div>
-        <aside class="notes"><b>Demo dal PC · 3 min.</b> Filippo alla tastiera; Vasile racconta Filippo, Filippo il prof. Prima: solo php artisan serve. Nella pagina di accesso i pulsanti «Entra come Filippo» e «Entra come il prof» creano i dati da soli («Ripristina i dati demo» li rimette come nuovi).</aside>
+        <aside class="notes"><b>Come funziona · 3 min.</b> Vasile racconta la parte dell'allievo, Filippo quella del prof. Si parla guardando le slide: il sito non si apre.</aside>
     </section>
 
     {{-- 8 · Per il prof — Filippo --}}
