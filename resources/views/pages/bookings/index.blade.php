@@ -13,6 +13,7 @@ use Flux\Flux;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -22,10 +23,15 @@ use Livewire\Component;
  * Tutte le regole sono in BookingService: qui si mostra solo il risultato.
  */
 new #[Title('Prenota un visore')] class extends Component {
-    /** Giorno scelto, formato AAAA-MM-GG. */
+    /**
+     * Giorno scelto, formato AAAA-MM-GG. #[Locked]: dal browser non si può cambiare,
+     * si sceglie solo con selectDay(), che accetta solo i giorni mostrati.
+     */
+    #[Locked]
     public string $date = '';
 
-    /** Classe di cui si vedono le pause: fissa per gli allievi, il prof può cambiarla. */
+    /** Classe di cui si vedono le pause: fissa per gli allievi, il prof può cambiarla con selectClasse(). */
+    #[Locked]
     public string $classe = '4B';
 
     public function mount(): void
@@ -46,22 +52,14 @@ new #[Title('Prenota un visore')] class extends Component {
     #[Computed]
     public function days(): Collection
     {
-        $days = collect();
-        $day = CarbonImmutable::today();
-
-        for ($i = 0; $i < 28 && $days->count() < 6; $i++, $day = $day->addDay()) {
-            if (! SchoolBreak::classHasSchool($this->classe, $day)) {
-                continue;
-            }
-            $days->push([
+        // Gli stessi giorni che il servizio accetta quando si prenota (BookingService::bookableDays).
+        return app(BookingService::class)->bookableDays($this->classe)
+            ->map(fn (CarbonImmutable $day) => [
                 'date' => $day->toDateString(),
                 'weekday' => $day->isToday() ? 'Oggi' : ucfirst($day->locale('it')->isoFormat('ddd')),
                 'day' => $day->format('j'),
                 'month' => $day->locale('it')->isoFormat('MMM'),
             ]);
-        }
-
-        return $days;
     }
 
     #[Computed]
@@ -146,7 +144,10 @@ new #[Title('Prenota un visore')] class extends Component {
 
     public function selectDay(string $date): void
     {
-        $this->date = $date;
+        // Solo i giorni mostrati: una data inventata dal browser viene ignorata (niente errore 500).
+        if ($this->days->contains('date', $date)) {
+            $this->date = $date;
+        }
     }
 
     public function selectClasse(string $classe): void

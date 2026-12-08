@@ -226,6 +226,22 @@ new #[Title('Modifica trimestre')] class extends Component {
             }
         }
 
+        // Una pausa già prenotata non cambia orario: le prenotazioni esistenti sono state controllate
+        // (visore libero, orari sovrapposti tra 4B e IFTS) con l'orario vecchio e potrebbero non valere più.
+        if ($this->editingId) {
+            $editing = $this->term->breaks()->findOrFail($this->editingId);
+            $changed = substr($editing->starts_at, 0, 5) !== $this->starts_at || substr($editing->ends_at, 0, 5) !== $this->ends_at;
+            $hasFutureBookings = $editing->bookings()
+                ->whereNull('cancelled_at')
+                ->whereDate('date', '>=', today()->toDateString())
+                ->exists();
+            if ($changed && $hasFutureBookings) {
+                $this->addError('starts_at', "Qualcuno ha già prenotato questa pausa: l'orario non si può cambiare finché ci sono prenotazioni future.");
+
+                return;
+            }
+        }
+
         DB::transaction(function () {
             if ($this->editingId) {
                 $this->term->breaks()->findOrFail($this->editingId)

@@ -8,9 +8,12 @@ use App\Models\Headset;
 use App\Models\Loan;
 use App\Models\SchoolBreak;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -24,6 +27,29 @@ class BookingService
 {
     /** Si prenota e si annulla fino a 30 minuti prima dell'inizio della pausa (R14, R15). */
     public const CUTOFF_MINUTES = 30;
+
+    /** Si prenota nei prossimi 6 giorni di scuola della classe (quelli mostrati nella pagina Prenota). */
+    public const BOOKABLE_DAYS = 6;
+
+    /**
+     * I prossimi giorni di scuola della classe, a partire da oggi (al massimo BOOKABLE_DAYS, entro 4 settimane).
+     * Un giorno è "di scuola" se nel trimestre la classe ha almeno una pausa quel giorno della settimana.
+     *
+     * @return SupportCollection<int, CarbonImmutable>
+     */
+    public function bookableDays(string $classe): SupportCollection
+    {
+        $days = collect();
+        $day = CarbonImmutable::today();
+
+        for ($i = 0; $i < 28 && $days->count() < self::BOOKABLE_DAYS; $i++, $day = $day->addDay()) {
+            if (SchoolBreak::classHasSchool($classe, $day)) {
+                $days->push($day);
+            }
+        }
+
+        return $days;
+    }
 
     /**
      * Prenota il visore per quella pausa in quel giorno, se tutte le regole lo permettono.
@@ -48,6 +74,12 @@ class BookingService
         } catch (UniqueConstraintViolationException) {
             // Due persone hanno prenotato lo stesso visore nello stesso istante: il database ne accetta una sola.
             $this->deny("{$headset->label()} è già prenotato in questo orario. Scegli un altro visore.");
+        } catch (QueryException $e) {
+            // SQLite occupato da un'altra prenotazione per più di busy_timeout: messaggio invece di un errore 500.
+            if (str_contains($e->getMessage(), 'database is locked')) {
+                $this->deny('In questo momento stanno prenotando in tanti: riprova tra un istante.');
+            }
+            throw $e;
         }
     }
 
@@ -94,6 +126,12 @@ class BookingService
             $this->deny('Troppo tardi: si può prenotare fino a '.self::CUTOFF_MINUTES.' minuti prima dell\'inizio della pausa.');
         }
 
+        // Si prenota solo nei prossimi 6 giorni di scuola della classe, gli stessi mostrati nella pagina.
+        $dateString = $date->toDateString();
+        if (! $this->bookableDays($break->classe)->contains(fn (CarbonImmutable $day) => $day->toDateString() === $dateString)) {
+            $this->deny('Si può prenotare solo nei prossimi '.self::BOOKABLE_DAYS.' giorni di scuola della classe.');
+        }
+
         // R12: una sola prenotazione attiva alla volta.
         $active = $this->activeBookingOf($user);
         if ($active) {
@@ -119,6 +157,7 @@ class BookingService
     /**
      * Annulla una prenotazione (R15): il proprietario, oppure chi ha il permesso
      * "gestire_prenotazioni", fino a 30 minuti prima dell'inizio della pausa.
+     * Se annulla qualcun altro, chi aveva prenotato vede il motivo (cancel_reason) nelle sue prenotazioni.
      *
      * @throws BookingNotAllowed
      */
@@ -136,7 +175,32 @@ class BookingService
             $this->deny('Troppo tardi: si può annullare fino a '.self::CUTOFF_MINUTES.' minuti prima dell\'inizio della pausa.');
         }
 
-        $booking->update(['cancelled_at' => now()]);
+        $booking->update([
+            'cancelled_at' => now(),
+            'cancel_reason' => $booking->user_id === $user->id ? null : "Annullata da {$user->name}",
+        ]);
+    }
+
+    /**
+     * R28: chi viene bloccato perde le prenotazioni future (la pausa non è ancora iniziata),
+     * così il visore torna libero per gli altri. Restano nello storico con il motivo.
+     *
+     * @return int quante prenotazioni sono state annullate
+     */
+    public function cancelFutureBookingsOf(User $user, string $reason): int
+    {
+        $future = $user->bookings()
+            ->notCancelled()
+            ->whereDate('date', '>=', today()->toDateString())
+            ->with('schoolBreak')
+            ->get()
+            ->filter(fn (Booking $booking) => $booking->startsAt()->isFuture());
+
+        foreach ($future as $booking) {
+            $booking->update(['cancelled_at' => now(), 'cancel_reason' => $reason]);
+        }
+
+        return $future->count();
     }
 
     /**
