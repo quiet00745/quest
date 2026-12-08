@@ -9,6 +9,11 @@
     (data-model="left" o "right"): scorrendo, il visore attraversa lo schermo ruotando, come nella home.
     I testi stanno sempre nella metà opposta (.slide-body), così non si sovrappongono mai al visore.
     In stampa il 3D non si vede: al suo posto c'è un'immagine dello stesso visore, nella stessa metà.
+
+    Schermate vere (08/12): sulle slide con data-shot (3, 4, 6, 8) il visore si dissolve e nella sua metà
+    c'è uno screenshot reale dell'app dentro una cornice (telefono o finestra del browser), con una didascalia.
+    Gli screenshot sono in public/images/slide/ e si rifanno con l'app avviata e i dati di prova
+    (php artisan migrate:fresh --seed): luca@quest.test per le pagine dell'allievo, prof@quest.test per quelle admin.
 --}}
 @php
     use App\Models\Headset;
@@ -61,6 +66,25 @@
         .model-box { position: absolute; top: 8vh; left: 0; width: 46vw; height: 84vh; will-change: transform; }
         @media (max-width: 767px) { .model-layer { display: none; } }
 
+        /* Schermate vere dell'app nella metà "libera" della slide (non sul telefono: lì i testi occupano tutto). */
+        .shot-wrap { display: none; position: absolute; top: 8%; bottom: 8%; width: 46%; z-index: 20; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem; }
+        .shot-wrap.right { right: 2.5%; }
+        .shot-wrap.left { left: 2.5%; }
+        @media (min-width: 768px) { .shot-wrap { display: flex; } }
+        .shot { opacity: 0; transform: translateY(28px) scale(.96); transition: opacity .8s cubic-bezier(.22,1,.36,1) .15s, transform .8s cubic-bezier(.22,1,.36,1) .15s; }
+        .slide.is-active .shot { opacity: 1; transform: none; }
+        .shot-caption { font-family: 'Permanent Marker', cursive; font-size: clamp(.95rem, 1.35vw, 1.4rem); color: #d4ff3a; text-align: center; }
+        .browser { width: 100%; overflow: hidden; border-radius: 1.1rem; background: #0b0b0d; box-shadow: 0 30px 80px -20px rgba(124, 77, 255, .5), 0 0 0 1px rgba(255, 255, 255, .14); }
+        .browser-bar { display: flex; align-items: center; gap: .4rem; padding: .55rem .85rem; background: #1b1b20; }
+        .browser-bar i { width: .6rem; height: .6rem; border-radius: 999px; background: #3a3a42; }
+        .browser-bar span { margin: 0 auto; padding-right: 2rem; font-size: clamp(.65rem, .85vw, .85rem); color: #8E8E93; }
+        .browser img { display: block; width: 100%; height: auto; }
+        .phones { display: flex; align-items: center; justify-content: center; gap: 1.4rem; }
+        .phone { height: min(66vh, 40vw); aspect-ratio: 390 / 844; padding: .4rem; border-radius: 2.2rem; background: #0b0b0d; box-shadow: 0 30px 80px -20px rgba(124, 77, 255, .5), 0 0 0 1px rgba(255, 255, 255, .18); }
+        .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 1.8rem; }
+        .phone:nth-child(1) { transform: translateY(-1.1rem); }
+        .phone:nth-child(2) { transform: translateY(1.1rem); }
+
         .notes { display: none; }
         body.show-notes .notes {
             display: block; position: absolute; left: 2vw; right: 2vw; bottom: 2vh;
@@ -85,6 +109,11 @@
             .slide[data-model="left"] .slide-body { max-width: 50%; margin-left: auto; }
             /* Nel PDF il visore è un'immagine, nella stessa metà dove sta dal vivo. */
             .print-headset { display: block !important; }
+            .shot-wrap { display: flex !important; }
+            .shot { opacity: 1 !important; transform: none !important; }
+            .phone { height: 5.2in !important; }
+            .phone:nth-child(1) { transform: translateY(-.12in) !important; }
+            .phone:nth-child(2) { transform: translateY(.12in) !important; }
             .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
         }
     </style>
@@ -139,8 +168,14 @@
     </section>
 
     {{-- 3 · La soluzione — Vasile --}}
-    <section class="slide" data-model="right" data-theta="750" data-phi="80" data-scale="1">
-        <img src="{{ asset('images/quest3-render.webp') }}" alt="" class="print-headset absolute top-[12%] right-[3%] hidden h-[76%] w-[44%] object-contain">
+    <section class="slide" data-shot data-model="right" data-theta="750" data-phi="80" data-scale="1">
+        <div class="shot-wrap right">
+            <div class="shot phones">
+                <div class="phone"><img src="{{ asset('images/slide/tel-prenota.webp') }}" alt="Schermata Prenota di Quest sul telefono"></div>
+                <div class="phone"><img src="{{ asset('images/slide/tel-dashboard.webp') }}" alt="Dashboard di Quest sul telefono"></div>
+            </div>
+            <p class="shot-caption">L'app vera, sul telefono</p>
+        </div>
         <div class="slide-body">
             <p class="{{ $label }}">La soluzione</p>
             <h2 class="{{ $title }}">Prenoti il visore in tre tocchi, dal telefono.</h2>
@@ -164,8 +199,16 @@
     </section>
 
     {{-- 4 · Perché Quest — Filippo --}}
-    <section class="slide" data-model="left" data-theta="1050" data-phi="74" data-scale="0.95">
-        <img src="{{ asset('images/quest3-render.webp') }}" alt="" class="print-headset absolute top-[12%] left-[3%] hidden h-[76%] w-[44%] object-contain">
+    <section class="slide" data-shot data-model="left" data-theta="1050" data-phi="74" data-scale="0.95">
+        <div class="shot-wrap left">
+            <figure class="shot w-full">
+                <div class="browser">
+                    <div class="browser-bar"><i></i><i></i><i></i><span>Quest · Dashboard</span></div>
+                    <img src="{{ asset('images/slide/app-dashboard.webp') }}" alt="Dashboard di Quest: prenotazione, visori e avvisi">
+                </div>
+            </figure>
+            <p class="shot-caption">La dashboard: prenotazione, visori e avvisi</p>
+        </div>
         <div class="slide-body">
             <p class="{{ $label }}">Perché Quest</p>
             <h2 class="{{ $title }}">Non solo prenotazioni: tutto quello che serve ai visori.</h2>
@@ -197,8 +240,16 @@
     </section>
 
     {{-- 6 · Le regole — Filippo --}}
-    <section class="slide" data-model="left" data-theta="1770" data-phi="76" data-scale="0.95">
-        <img src="{{ asset('images/quest3-render.webp') }}" alt="" class="print-headset absolute top-[12%] left-[3%] hidden h-[76%] w-[44%] object-contain">
+    <section class="slide" data-shot data-model="left" data-theta="1770" data-phi="76" data-scale="0.95">
+        <div class="shot-wrap left">
+            <figure class="shot w-full">
+                <div class="browser">
+                    <div class="browser-bar"><i></i><i></i><i></i><span>Quest · Prenota</span></div>
+                    <img src="{{ asset('images/slide/app-prenota.webp') }}" alt="Pagina Prenota di Quest: visori liberi, in prestito e non disponibili">
+                </div>
+            </figure>
+            <p class="shot-caption">Prenota: libero, in prestito, non disponibile</p>
+        </div>
         <div class="slide-body">
             <p class="{{ $label }}">Perché funziona</p>
             <h2 class="{{ $title }}">Le regole le controlla l'app, non le discussioni.</h2>
@@ -239,8 +290,16 @@
     </section>
 
     {{-- 8 · Per il prof — Filippo --}}
-    <section class="slide" data-model="left" data-theta="2490" data-phi="74" data-scale="0.95">
-        <img src="{{ asset('images/quest3-render.webp') }}" alt="" class="print-headset absolute top-[12%] left-[3%] hidden h-[76%] w-[44%] object-contain">
+    <section class="slide" data-shot data-model="left" data-theta="2490" data-phi="74" data-scale="0.95">
+        <div class="shot-wrap left">
+            <figure class="shot w-full">
+                <div class="browser">
+                    <div class="browser-bar"><i></i><i></i><i></i><span>Quest · Dashboard del prof</span></div>
+                    <img src="{{ asset('images/slide/app-dashboard-prof.webp') }}" alt="Dashboard del prof con avviso e visori liberi">
+                </div>
+            </figure>
+            <p class="shot-caption">La dashboard del prof</p>
+        </div>
         <div class="slide-body">
             <p class="{{ $label }}">Per il prof</p>
             <h2 class="{{ $title }}">Il prof gestisce tutto, senza fogli e senza email.</h2>
@@ -308,6 +367,7 @@
         theta: parseFloat(s.dataset.theta ?? 30),
         phi: parseFloat(s.dataset.phi ?? 78),
         scale: parseFloat(s.dataset.scale ?? 1),
+        o: s.hasAttribute('data-shot') ? 0 : 1,               // sulle slide con screenshot il visore non si vede
     }));
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const lerp = (a, b, t) => a + (b - a) * t;
@@ -321,6 +381,7 @@
         const t = reduceMotion ? Math.round(f - i) : ease(Math.min(1, Math.max(0, f - i)));
         const dip = Math.sin(Math.PI * t) * 0.3;               // a metà strada il visore si allontana
         box.style.transform = `translateX(${lerp(a.x, b.x, t)}vw) scale(${lerp(a.scale, b.scale, t) - dip})`;
+        box.style.opacity = lerp(a.o, b.o, t);
         model.cameraOrbit = `${lerp(a.theta, b.theta, t)}deg ${lerp(a.phi, b.phi, t)}deg auto`;
     }
 

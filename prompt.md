@@ -1552,3 +1552,9 @@ finito tutto o manca roba?
 Sì, unisci e fai il push
 
 ---
+
+## 2026-12-08 17:49 — Claude Code
+
+le /slide si riescono anche a mettere rappresentazioni del sito reale? per far capire di cosa stiamo parlando
+
+---
