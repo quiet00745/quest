@@ -19,7 +19,7 @@
         @if ($google)
             <a
                 href="{{ route('google.redirect') }}"
-                class="flex w-full items-center justify-center gap-3 rounded-full bg-lime px-5 py-3.5 text-base font-bold text-black shadow-[0_0_40px_-10px] shadow-lime/60 transition hover:-translate-y-0.5"
+                class="flex w-full items-center justify-center gap-3 rounded-full bg-white px-5 py-3.5 text-base font-bold text-black shadow-[0_0_40px_-10px] shadow-white/50 transition hover:-translate-y-0.5"
                 data-test="google-login-button"
             >
                 <svg class="size-5" viewBox="0 0 48 48" aria-hidden="true">
@@ -33,7 +33,7 @@
         @else
             <div class="flex flex-col gap-2">
                 <span
-                    class="flex w-full cursor-not-allowed items-center justify-center gap-3 rounded-full bg-lime/30 px-5 py-3.5 text-base font-bold text-black/60"
+                    class="flex w-full cursor-not-allowed items-center justify-center gap-3 rounded-full bg-white/40 px-5 py-3.5 text-base font-bold text-black/60"
                     aria-disabled="true"
                     data-test="google-login-button"
                 >

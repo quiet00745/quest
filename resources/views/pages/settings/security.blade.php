@@ -48,6 +48,9 @@ new #[Title('Security settings')] class extends Component {
      */
     public function updatePassword(): void
     {
+        // Chi entra con Google non ha una password (il modulo non gli viene mostrato).
+        abort_if(Auth::user()->signsInWithGoogle(), 403);
+
         try {
             $validated = $this->validate([
                 'current_password' => $this->currentPasswordRules(),
@@ -132,7 +135,11 @@ new #[Title('Security settings')] class extends Component {
 
     <flux:heading level="2" class="sr-only">{{ __('Security settings') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('Update password')" :subheading="__('Ensure your account is using a long, random password to stay secure')">
+    @php($google = auth()->user()->signsInWithGoogle())
+    <x-pages::settings.layout
+        :heading="$google ? 'Accesso con Google' : __('Update password')"
+        :subheading="$google ? 'Entri con il tuo account Google della scuola: non hai una password da cambiare. Per le azioni delicate ti chiediamo di confermare con Google.' : __('Ensure your account is using a long, random password to stay secure')">
+        @unless ($google)
         <form method="POST" wire:submit="updatePassword" class="mt-6 space-y-6">
             <flux:input
                 wire:model="current_password"
@@ -167,6 +174,7 @@ new #[Title('Security settings')] class extends Component {
                 </flux:button>
             </div>
         </form>
+        @endunless
 
         @if ($canManagePasskeys)
             <section class="mt-12">

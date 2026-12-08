@@ -83,6 +83,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      * Un allievo entrato con Google la prima volta non ha ancora la classe:
      * prima di usare l'app deve sceglierla (il prof non ha classe e non deve sceglierla).
      */
+    /**
+     * Entra con "Accedi con Google" (non ha una password che conosce): per confermare l'identità
+     * si usa una nuova autenticazione con Google invece della password. Gli account demo no.
+     */
+    public function signsInWithGoogle(): bool
+    {
+        return $this->google_id !== null;
+    }
+
     public function needsClasse(): bool
     {
         return ! $this->isAdmin() && $this->classe === null;

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
@@ -21,13 +22,16 @@ use Throwable;
  *      a sceglierla; poi entra subito nell'app (niente approvazione del prof, decisione del 01/12).
  *    - Chi è già registrato non sceglie di nuovo la classe: entra direttamente.
  *    - Le email in QUEST_ADMIN_EMAILS entrano subito come admin (il prof).
+ * 4. confirm(): chi è già dentro con Google conferma la sua identità (al posto della password) prima delle
+ *    azioni delicate. Al ritorno, callback() controlla che sia lo stesso account Google e salva in sessione
+ *    "auth.password_confirmed_at", lo stesso dato della conferma con password.
  */
 class GoogleLoginController extends Controller
 {
     /**
      * Le chiavi di Google (Client ID e Client Secret) sono dell'APP, non dei singoli utenti:
      * si creano una volta sola su Google Cloud Console e si scrivono nel file .env (vedi README).
-     * Finché non ci sono, "Accedi con Google" non compare e si entra con email e password.
+     * Finché non ci sono, il pulsante "Accedi con Google" è disattivato; resta l'accesso demo.
      */
     public static function enabled(): bool
     {
@@ -38,7 +42,7 @@ class GoogleLoginController extends Controller
     {
         if (! self::enabled()) {
             return redirect()->route('login')
-                ->withErrors(['google' => "L'accesso con Google non è ancora attivo: entra con email e password oppure registrati."]);
+                ->withErrors(['google' => "L'accesso con Google non è ancora configurato su questo computer."]);
         }
 
         /** @var GoogleProvider $google */
@@ -49,8 +53,45 @@ class GoogleLoginController extends Controller
             ->redirect();
     }
 
+    /**
+     * Conferma dell'identità per chi è già dentro con Google: si torna da Google per un attimo
+     * (stesso account, con max_age=0 Google chiede di autenticarsi di nuovo) e poi si torna alla pagina di prima.
+     */
+    public function confirm(): RedirectResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        if (! $user->signsInWithGoogle()) {
+            return redirect()->route('password.confirm');
+        }
+        if (! self::enabled()) {
+            return redirect()->route('profile.edit')
+                ->withErrors(['google' => 'La conferma con Google non è configurata su questo computer.']);
+        }
+
+        // Se non c'è già una pagina "di destinazione" (la mette il middleware), si torna a quella di prima.
+        if (! session()->has('url.intended')) {
+            redirect()->setIntendedUrl(url()->previous());
+        }
+        session()->put('google.confirming', $user->id);
+
+        /** @var GoogleProvider $google */
+        $google = Socialite::driver('google');
+
+        return $google
+            ->with(['hd' => config('quest.school_domain'), 'login_hint' => $user->email, 'max_age' => 0, 'prompt' => 'select_account'])
+            ->redirect();
+    }
+
     public function callback(): RedirectResponse
     {
+        // Utente già dentro: è il ritorno dalla conferma dell'identità, non un nuovo accesso.
+        if (Auth::check()) {
+            return $this->finishConfirmation();
+        }
+        session()->forget('google.confirming');
+
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (Throwable) {
@@ -100,6 +141,34 @@ class GoogleLoginController extends Controller
         }
 
         return redirect()->intended(route('bookings.index'));
+    }
+
+    /**
+     * Ritorno da Google dopo confirm(): vale solo se l'account Google è lo stesso dell'utente collegato.
+     */
+    private function finishConfirmation(): RedirectResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        if (session()->pull('google.confirming') !== $user->id) {
+            return redirect()->route('dashboard');
+        }
+
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (Throwable) {
+            return redirect()->route('profile.edit')->withErrors(['google' => 'Conferma con Google non riuscita. Riprova.']);
+        }
+
+        if ((string) $googleUser->getId() !== (string) $user->google_id) {
+            return redirect()->route('profile.edit')
+                ->withErrors(['google' => 'Hai scelto un account Google diverso dal tuo: conferma con '.$user->email.'.']);
+        }
+
+        session()->put('auth.password_confirmed_at', Date::now()->unix());
+
+        return redirect()->intended(route('security.edit'));
     }
 
     private function deny(string $message): RedirectResponse

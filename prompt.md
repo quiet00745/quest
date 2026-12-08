@@ -1519,3 +1519,24 @@ Dopo le modifiche:
 Al termine, restituisci un riepilogo delle modifiche, dei test eseguiti e di ciò che eventualmente non è stato possibile verificare.
 
 ---
+
+## 2026-12-08 16:39 — Claude Code
+
+Prima di unire `fix/login-google-demo` in `main`, risolvi i problemi segnalati per gli utenti autenticati tramite Google.
+
+1. Gli utenti Google devono poter accedere a Impostazioni → Sicurezza senza dover inserire una password inesistente.
+2. Devono poter gestire le passkey in modo sicuro, eventualmente usando la riautenticazione Google quando necessaria.
+3. Devono poter eliminare autonomamente il proprio account, con una conferma adeguata e senza richiedere una password che non possiedono.
+4. Mantieni invariati il login Google e il login manuale riservato agli account `@quest.test`.
+5. Non reintrodurre registrazione, recupero password o 2FA.
+6. Aggiungi test automatici per verificare questi comportamenti sia per gli utenti Google sia per gli account demo.
+
+Non modificare funzionalità estranee a questi problemi.
+
+Non creare, modificare, eliminare o pubblicare il tag Git `v1.0`.
+
+Al termine, esegui tutti i controlli e restituisci un riepilogo delle modifiche e dei test. Non unire ancora il branch e non effettuare il push.
+
+ e il bottone di google metti bg white
+
+---

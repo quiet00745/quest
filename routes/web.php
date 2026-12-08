@@ -16,8 +16,14 @@ Route::livewire('adesso', 'pages::now')->name('now');
 // Accedi con Google (solo per chi non ha già fatto il login).
 Route::middleware('guest')->group(function () {
     Route::get('auth/google', [GoogleLoginController::class, 'redirect'])->name('google.redirect');
-    Route::get('auth/google/callback', [GoogleLoginController::class, 'callback'])->name('google.callback');
 });
+
+// Ritorno da Google: dopo l'accesso (ospite) oppure dopo la conferma dell'identità (utente già dentro).
+Route::get('auth/google/callback', [GoogleLoginController::class, 'callback'])->name('google.callback');
+
+// Utente Google già dentro: conferma l'identità con Google al posto della password
+// (Impostazioni → Sicurezza, passkey, eliminazione dell'account).
+Route::get('auth/google/conferma', [GoogleLoginController::class, 'confirm'])->middleware('auth')->name('google.confirm');
 
 // Primo accesso con Google: pagina per scegliere la classe (l'URL "richiesta-accesso" è rimasto dal vecchio flusso).
 Route::middleware('auth')->group(function () {

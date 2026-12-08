@@ -146,6 +146,8 @@ Senza queste chiavi il pulsante "Accedi con Google" compare **disattivato**, con
 Solo gli account `@donboscosandona.it` possono entrare: al primo accesso l'allievo sceglie la classe e usa subito l'app
 (con Google l'email è già confermata). Le email in `QUEST_ADMIN_EMAILS` diventano admin entrando con Google. L'email non si cambia dal profilo.
 Non ci sono registrazione con email e password, "password dimenticata" né autenticazione a due fattori (tolte l'08/12).
+Chi entra con Google non ha una password: per aprire Impostazioni → Sicurezza, gestire le passkey o eliminare il proprio
+account conferma l'identità con Google (pulsante "Conferma con Google"; per eliminare l'account riscrive anche la sua email).
 
 ## Le variabili del file `.env`
 
