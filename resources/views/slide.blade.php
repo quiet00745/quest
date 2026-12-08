@@ -20,13 +20,13 @@
 
     $headsets = Headset::count();
 
-    // Numeri del progetto mostrati nelle slide (aggiornati l'08/12, arrotondati per difetto: mostrati con "+").
+    // Numeri del progetto mostrati nelle slide (aggiornati l'08/12 sera, arrotondati per difetto: mostrati con "+").
     // commit: git rev-list --count HEAD · branch: commit di merge in main (senza "Unito main in ...")
     // prompt: intestazioni "## 20" in prompt.md · test: php artisan test ("Tests: N passed").
-    $tests = 150;
-    $commits = 170;
+    $tests = 140;       // oggi 148 (php artisan test)
+    $commits = 180;     // oggi 189
     $branches = 35;
-    $prompts = 130;
+    $prompts = 140;     // oggi 141
 
     $label = 'mb-4 font-marker text-[clamp(1.1rem,1.6vw,1.6rem)] text-lime';
     $title = 'font-display text-[clamp(2rem,3.6vw,3.6rem)] leading-[1.05] font-light tracking-tight';

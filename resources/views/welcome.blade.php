@@ -268,7 +268,7 @@
                 <h2 data-reveal class="font-display text-4xl leading-none font-extrabold tracking-tight text-white uppercase sm:text-5xl">Come funziona</h2>
                 <div class="mt-10 grid gap-5 sm:grid-cols-3">
                     @foreach ([
-                        ['Accedi', (\App\Http\Controllers\GoogleLoginController::enabled() ? 'Con il tuo account Google della scuola' : 'Registrati con l\'email della scuola e scegli la classe').', poi sei subito dentro.', 'bg-lime text-black'],
+                        ['Accedi', 'Con il tuo account Google della scuola. Scegli la classe e sei subito dentro.', 'bg-lime text-black'],
                         ['Scegli', 'Il giorno, la pausa e il numero del visore libero. Vedi subito cosa è occupato.', 'bg-grape text-white'],
                         ['Gioca', 'Prendi il visore con il tuo numero. Vuoi portarlo a casa? Chiedi un prestito per una sera.', 'bg-sky-400 text-black'],
                     ] as [$title, $text, $chip])
