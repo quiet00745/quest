@@ -859,3 +859,138 @@ c'e un problema, sulla pagina scopri i visori scorrendo sulla barra superiore no
 Sì, unisci
 
 ---
+
+## 2026-12-08 13:58 — Claude Code
+
+Run composer setup
+Installing dependencies from lock file (including require-dev)
+Verifying lock file contents can be installed on current platform.
+Your lock file does not contain a compatible set of packages. Please run composer update.
+
+  Problem 1
+    - symfony/clock is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/clock v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 2
+    - symfony/console is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/console v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 3
+    - symfony/css-selector is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/css-selector v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 4
+    - symfony/error-handler is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/error-handler v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 5
+    - symfony/event-dispatcher is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/event-dispatcher v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 6
+    - symfony/finder is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/finder v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 7
+    - symfony/http-foundation is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/http-foundation v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 8
+    - symfony/http-kernel is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/http-kernel v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 9
+    - symfony/mailer is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/mailer v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 10
+    - symfony/mime is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/mime v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 11
+    - symfony/process is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/process v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 12
+    - symfony/property-access is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/property-access v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 13
+    - symfony/property-info is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/property-info v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 14
+    - symfony/routing is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/routing v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 15
+    - symfony/serializer is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/serializer v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 16
+    - symfony/string is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/string v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 17
+    - symfony/translation is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/translation v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 18
+    - symfony/type-info is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/type-info v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 19
+    - symfony/uid is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/uid v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 20
+    - symfony/var-dumper is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/var-dumper v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 21
+    - symfony/yaml is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/yaml v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 22
+    - laravel/framework is locked to version v13.44.1 and an update of this package was not requested.
+    - laravel/framework v13.44.1 requires symfony/http-foundation ^7.4.0 || ^8.0.0 -> satisfiable by symfony/http-foundation[v8.2.0].
+    - symfony/http-foundation v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+
+Error: Your lock file does not contain a compatible set of packages. Please run composer update.
+
+  Problem 1
+    - symfony/clock is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/clock v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 2
+    - symfony/console is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/console v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 3
+    - symfony/css-selector is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/css-selector v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 4
+    - symfony/error-handler is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/error-handler v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 5
+    - symfony/event-dispatcher is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/event-dispatcher v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 6
+    - symfony/finder is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/finder v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 7
+    - symfony/http-foundation is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/http-foundation v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 8
+    - symfony/http-kernel is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/http-kernel v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 9
+    - symfony/mailer is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/mailer v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 10
+    - symfony/mime is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/mime v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 11
+    - symfony/process is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/process v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 12
+    - symfony/property-access is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/property-access v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 13
+    - symfony/property-info is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/property-info v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 14
+    - symfony/routing is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/routing v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 15
+    - symfony/serializer is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/serializer v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 16
+    - symfony/string is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/string v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 17
+    - symfony/translation is locked to version v8.2.0 and an update of this package was not requested.
+    - symfony/translation v8.2.0 requires php >=8.4.1 -> your php version (8.3.37) does not satisfy that requirement.
+  Problem 18
+    - symfony/type-info is locked to version v8.2.0 and an update of
+Script composer install handling the setup event returned with error code 2
+Error: Process completed with exit code 2.
+
+---
