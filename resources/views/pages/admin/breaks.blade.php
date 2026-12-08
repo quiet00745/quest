@@ -11,11 +11,8 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Admin: modifica di un trimestre (R5, R6, R7): nome e date in alto, sotto l'orario settimanale
- * (la "settimana tipo", uguale per tutte le settimane del trimestre), per classe.
+ * Admin: le pause di un trimestre, per classe (R6, R7).
  * Per renderlo "facile" (esigenza E5):
- *  - si clicca un punto vuoto del calendario per aggiungere una pausa a quel giorno e a quell'ora;
- *  - si clicca una pausa del calendario per modificarla;
  *  - una pausa si aggiunge a più giorni in un colpo solo;
  *  - il numero del turno (1ª, 2ª...) si calcola da solo in base all'orario;
  *  - si può copiare tutto l'orario da un altro trimestre.
@@ -84,32 +81,6 @@ new #[Title('Modifica trimestre')] class extends Component {
     }
 
     /**
-     * Clic su un punto vuoto del calendario: prepara una nuova pausa di 10 minuti
-     * in quel giorno e a quell'ora (minuti dalla mezzanotte, arrotondati a 5).
-     */
-    public function addAt(int $weekday, int $minutes): void
-    {
-        if (! array_key_exists($weekday, SchoolBreak::WEEKDAYS)) {
-            return;
-        }
-        $minutes = max(0, min(23 * 60 + 45, intdiv($minutes, 5) * 5));
-
-        $this->resetForm();
-        $this->weekdays = [$weekday];
-        $this->starts_at = sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
-        $this->ends_at = sprintf('%02d:%02d', intdiv($minutes + 10, 60), ($minutes + 10) % 60);
-        $this->scrollToForm();
-    }
-
-    /**
-     * Porta in vista il modulo della pausa (utile su schermi piccoli).
-     */
-    private function scrollToForm(): void
-    {
-        $this->js("document.getElementById('form-pausa')?.scrollIntoView({ behavior: 'smooth', block: 'center' })");
-    }
-
-    /**
      * Pause della classe scelta, raggruppate per giorno della settimana.
      */
     #[Computed]
@@ -166,7 +137,9 @@ new #[Title('Modifica trimestre')] class extends Component {
             $this->selectClasse($break->classe);
         }
         $this->edit($break->id);
-        $this->scrollToForm();
+
+        // Porta in vista il modulo con la pausa da modificare.
+        $this->js("document.getElementById('form-pausa')?.scrollIntoView({ behavior: 'smooth', block: 'center' })");
     }
 
     #[Computed]
@@ -192,6 +165,27 @@ new #[Title('Modifica trimestre')] class extends Component {
         $this->ends_at = substr($break->ends_at, 0, 5);
     }
 
+    /**
+     * Tocco su un punto vuoto del calendario: prepara una nuova pausa per la classe scelta,
+     * in quel giorno e a quell'ora (arrotondata a 5 minuti), lunga 10 minuti. Poi si salva dal modulo.
+     */
+    public function prefillAt(int $weekday, int $minutes): void
+    {
+        if ($weekday < 1 || $weekday > 6) {
+            return;
+        }
+
+        $minutes = max(0, min(23 * 60 + 45, intdiv($minutes, 5) * 5));
+        $this->resetValidation();
+        $this->editingId = null;
+        $this->weekdays = [$weekday];
+        $this->starts_at = sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+        $this->ends_at = sprintf('%02d:%02d', intdiv($minutes + 10, 60), ($minutes + 10) % 60);
+
+        // Porta in vista il modulo già compilato.
+        $this->js("document.getElementById('form-pausa')?.scrollIntoView({ behavior: 'smooth', block: 'center' })");
+    }
+
     public function resetForm(): void
     {
         $this->reset('editingId', 'starts_at', 'ends_at');
@@ -202,6 +196,8 @@ new #[Title('Modifica trimestre')] class extends Component {
     public function save(): void
     {
         $this->validate([
+            // La classe arriva dal browser: si accettano solo le classi vere (4B, IFTS).
+            'classe' => ['required', 'in:'.implode(',', \App\Models\User::CLASSI)],
             'weekdays' => ['required', 'array', 'min:1'],
             'weekdays.*' => ['integer', 'between:1,6'],
             'starts_at' => ['required', 'date_format:H:i'],
@@ -323,18 +319,12 @@ new #[Title('Modifica trimestre')] class extends Component {
 }; ?>
 
 <div class="mx-auto w-full max-w-5xl space-y-8">
-    <header class="space-y-1">
-        <a href="{{ route('admin.terms') }}" wire:navigate class="text-sm font-medium text-sky-600 hover:underline dark:text-sky-400">← Trimestri</a>
-        <h1 class="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">{{ $term->name }}</h1>
-        <p class="text-zinc-500 dark:text-zinc-400">
-            {{ $term->starts_on->locale('it')->isoFormat('D MMM') }} → {{ $term->ends_on->locale('it')->isoFormat('D MMM YYYY') }}.
-            Qui cambi le date del trimestre e il suo orario settimanale.
-        </p>
-    </header>
+    <x-page-header :back="route('admin.terms')" back-label="Trimestri" :title="$term->name"
+        :description="$term->starts_on->locale('it')->isoFormat('D MMM').' → '.$term->ends_on->locale('it')->isoFormat('D MMM YYYY').'. Qui cambi le date del trimestre e il suo orario settimanale.'" />
 
     {{-- Nome e date del trimestre --}}
     <section class="rounded-[1.75rem] bg-white p-5 ring-1 ring-zinc-200 dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
-        <h2 class="mb-4 text-lg font-semibold text-zinc-900 dark:text-white">Trimestre</h2>
+        <h2 class="mb-4 font-display text-xl font-normal tracking-tight text-white">Trimestre</h2>
         <form wire:submit="saveTerm" class="grid gap-4 sm:grid-cols-4">
             <flux:input wire:model="termName" label="Nome" />
             <flux:input wire:model="termStartsOn" type="date" label="Inizio" />
@@ -368,16 +358,16 @@ new #[Title('Modifica trimestre')] class extends Component {
     <section class="rounded-[1.75rem] bg-white p-4 ring-1 ring-zinc-200 sm:p-5 dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">Settimana tipo</h2>
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">Uguale per tutte le settimane del trimestre. Clicca un punto vuoto per aggiungere una pausa lì, oppure una pausa per modificarla.</p>
+                <h2 class="font-display text-xl font-normal tracking-tight text-white">Settimana tipo</h2>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">Uguale per tutte le settimane del trimestre. Tocca una pausa per modificarla, oppure uno spazio vuoto per aggiungerne una alla {{ $classe }} in quel giorno e a quell'ora.</p>
             </div>
             <div class="flex items-center gap-4 text-sm">
-                <span class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300"><span class="size-3 rounded bg-sky-500"></span> 4B</span>
-                <span class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300"><span class="size-3 rounded bg-violet-500"></span> IFTS</span>
+                <span class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300"><span class="size-3 rounded bg-chart-4b"></span> 4B</span>
+                <span class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300"><span class="size-3 rounded bg-chart-ifts"></span> IFTS</span>
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto overflow-y-hidden py-2">
             <div class="min-w-[36rem]">
                 {{-- Intestazione dei giorni --}}
                 <div class="ml-12 grid" style="grid-template-columns: repeat({{ count($cal['days']) }}, minmax(0, 1fr))">
@@ -410,11 +400,11 @@ new #[Title('Modifica trimestre')] class extends Component {
                     {{-- Colonne dei giorni --}}
                     <div class="grid flex-1" style="grid-template-columns: repeat({{ count($cal['days']) }}, minmax(0, 1fr))">
                         @foreach ($cal['days'] as $wd => $label)
-                            {{-- Clic sul vuoto: l'ora si calcola dall'altezza del clic (2px = 1 minuto) --}}
-                            <div wire:key="col-{{ $wd }}" class="relative cursor-copy border-l border-zinc-200 transition hover:bg-sky-500/5 dark:border-zinc-700/70"
-                                data-calendar-day="{{ $wd }}"
-                                wire:click.self="addAt({{ $wd }}, {{ $cal['from'] }} + Math.round($event.offsetY / {{ $pxPerMinute }}))"
-                                title="Clicca per aggiungere una pausa di {{ $label }}">
+                            {{-- Tocco sullo spazio vuoto (non su una pausa): l'altezza del punto toccato diventa l'ora --}}
+                            <div wire:key="col-{{ $wd }}"
+                                class="relative cursor-copy border-l border-zinc-200 transition hover:bg-white/[0.03] dark:border-zinc-700/70"
+                                title="Aggiungi una pausa della {{ $classe }} di {{ $label }}"
+                                x-on:click.self="$wire.prefillAt({{ $wd }}, {{ $cal['from'] }} + Math.round($event.offsetY / {{ $pxPerMinute }}))">
                                 @foreach ($cal['breaks']->get($wd, collect()) as $item)
                                     @php
                                         $b = $item['model'];
@@ -426,8 +416,8 @@ new #[Title('Modifica trimestre')] class extends Component {
                                         style="top: {{ ($item['start'] - $cal['from']) * $pxPerMinute }}px; height: {{ max(($item['end'] - $item['start']) * $pxPerMinute, 22) }}px; left: calc({{ $lane * 50 }}% + 3px); width: calc(50% - 6px)"
                                         @class([
                                             'absolute overflow-hidden rounded-lg px-1.5 text-left text-[11px] leading-tight font-medium text-white shadow-sm transition hover:z-10 hover:scale-[1.03]',
-                                            'bg-sky-500' => $b->classe === '4B',
-                                            'bg-violet-500' => $b->classe !== '4B',
+                                            'bg-chart-4b' => $b->classe === '4B',
+                                            'bg-chart-ifts' => $b->classe !== '4B',
                                             'opacity-40' => ! $isSelectedClasse,
                                             'ring-2 ring-offset-1 ring-zinc-900 dark:ring-white dark:ring-offset-zinc-900' => $editingId === $b->id,
                                         ])>
@@ -451,13 +441,13 @@ new #[Title('Modifica trimestre')] class extends Component {
                     @forelse ($this->breaksByDay->get($wd, collect()) as $break)
                         <div wire:key="b-{{ $break->id }}" @class([
                             'group rounded-2xl px-3 py-2 ring-1 transition',
-                            'bg-sky-50 ring-sky-300 dark:bg-sky-500/10 dark:ring-sky-500/40' => $editingId === $break->id,
+                            'bg-lime/10 ring-lime/40' => $editingId === $break->id,
                             'bg-zinc-50 ring-zinc-200 dark:bg-zinc-800/60 dark:ring-zinc-700' => $editingId !== $break->id,
                         ])>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $break->position }}ª pausa</p>
                             <p class="font-mono text-sm font-medium whitespace-nowrap text-zinc-900 dark:text-white">{{ $break->timeRange() }}</p>
                             <div class="mt-1 flex gap-3 text-xs">
-                                <button type="button" wire:click="edit({{ $break->id }})" class="text-sky-600 hover:underline dark:text-sky-400">Modifica</button>
+                                <button type="button" wire:click="edit({{ $break->id }})" class="text-lime hover:underline text-lime">Modifica</button>
                                 <button type="button" wire:click="delete({{ $break->id }})" wire:confirm="Eliminare la pausa {{ $break->timeRange() }} di {{ $label }}?" class="text-red-600 hover:underline dark:text-red-400">Elimina</button>
                             </div>
                         </div>
@@ -471,11 +461,11 @@ new #[Title('Modifica trimestre')] class extends Component {
 
     <div class="grid gap-4 lg:grid-cols-3">
         {{-- Aggiungi / modifica --}}
-        <section id="form-pausa" class="scroll-mt-20 rounded-[1.75rem] bg-white p-5 ring-1 ring-zinc-200 lg:col-span-2 dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
-            <h2 class="mb-4 text-lg font-semibold text-zinc-900 dark:text-white">
+        <section class="rounded-[1.75rem] bg-white p-5 ring-1 ring-zinc-200 lg:col-span-2 dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
+            <h2 class="mb-4 font-display text-xl font-normal tracking-tight text-white">
                 {{ $editingId ? 'Modifica pausa' : 'Aggiungi una pausa ('.$classe.')' }}
             </h2>
-            <form wire:submit="save" class="space-y-4">
+            <form id="form-pausa" wire:submit="save" class="space-y-4">
                 @unless ($editingId)
                     <div>
                         <p class="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">Giorni</p>
@@ -505,7 +495,7 @@ new #[Title('Modifica trimestre')] class extends Component {
 
         {{-- Copia da un altro trimestre --}}
         <section class="rounded-[1.75rem] bg-white p-5 ring-1 ring-zinc-200 dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
-            <h2 class="mb-1 text-lg font-semibold text-zinc-900 dark:text-white">Copia orario</h2>
+            <h2 class="mb-1 font-display text-xl font-normal tracking-tight text-white">Copia orario</h2>
             <p class="mb-4 text-sm text-zinc-500 dark:text-zinc-400">Parti dall'orario di un altro trimestre e poi cambia solo quello che serve.</p>
             <form wire:submit="copyFrom" class="space-y-3">
                 <flux:select wire:model="copyFromTermId" placeholder="Scegli il trimestre">

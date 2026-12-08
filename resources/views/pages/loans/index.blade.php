@@ -43,14 +43,20 @@ new #[Title('Prestito a casa')] class extends Component {
         $days = collect();
         $day = CarbonImmutable::today();
 
-        for ($i = 0; $i < 14 && $days->count() < 5; $i++, $day = $day->addDay()) {
+        $classe = $this->user()->classe;   // il prof non ha classe: per lui vanno bene tutti i giorni feriali
+
+        for ($i = 0; $i < 21 && $days->count() < 5; $i++, $day = $day->addDay()) {
             if ($day->isWeekend() || $service->pickupAt($day)->isPast()) {
+                continue;
+            }
+            // Si ritira a fine lezioni: solo nei giorni in cui la propria classe è a scuola.
+            if ($classe !== null && ! \App\Models\SchoolBreak::classHasSchool($classe, $day)) {
                 continue;
             }
             $days->push([
                 'date' => $day->toDateString(),
                 'label' => $day->isToday() ? 'Stasera' : ucfirst($day->locale('it')->isoFormat('ddd D MMM')),
-                'due' => ucfirst($service->dueAt($day)->locale('it')->isoFormat('ddd D MMM [alle] HH:mm')),
+                'due' => ucfirst($service->dueAt($day, $classe)->locale('it')->isoFormat('ddd D MMM [alle] HH:mm')),
             ]);
         }
 
@@ -67,7 +73,7 @@ new #[Title('Prestito a casa')] class extends Component {
         $date = $this->date ? CarbonImmutable::parse($this->date) : null;
 
         return Headset::orderBy('number')->orderBy('name')->get()->each(function (Headset $headset) use ($service, $date) {
-            $headset->free = $headset->available && $date && ! $service->isTakenThatNight($headset, $date);
+            $headset->free = $headset->available && $date && ! $service->isTakenThatNight($headset, $date, classe: Auth::user()->classe);
             $headset->statusLabel = match (true) {
                 ! $headset->available => 'Non disponibile',
                 ! $headset->free => 'Già in prestito',
@@ -115,14 +121,12 @@ new #[Title('Prestito a casa')] class extends Component {
 }; ?>
 
 <div class="mx-auto w-full max-w-4xl space-y-8">
-    <header class="space-y-1">
-        <p class="text-sm font-medium tracking-wide text-sky-600 uppercase dark:text-sky-400">Quest</p>
-        <h1 class="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">Prestito a casa</h1>
-        <p class="text-zinc-500 dark:text-zinc-400">
+    <x-page-header eyebrow="Una sera con il visore" title="Prestito a casa">
+        <x-slot:description>
             Ritiri il visore a fine lezioni ({{ config('quest.lessons_end') }}) e lo riporti all'inizio delle lezioni del giorno di scuola dopo ({{ config('quest.lessons_start') }}).
             Massimo un prestito a settimana. <span class="text-red-400">Chi non lo riporta in tempo viene bloccato.</span>
-        </p>
-    </header>
+        </x-slot:description>
+    </x-page-header>
 
     @if (auth()->user()->isBlocked())
         <div class="rounded-[1.75rem] border border-red-500/30 bg-red-500/10 p-5 text-red-200">
@@ -133,7 +137,7 @@ new #[Title('Prestito a casa')] class extends Component {
         <form wire:submit="send" class="space-y-6 rounded-[1.75rem] bg-white p-5 ring-1 ring-zinc-200 sm:p-6 dark:bg-zinc-900/60 dark:ring-white/10 dark:backdrop-blur-xl">
             <div>
                 <p class="mb-3 font-semibold text-zinc-900 dark:text-white">Quale sera?</p>
-                <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+                <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pt-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
                     @foreach ($this->days as $d)
                         <button type="button" wire:click="$set('date', '{{ $d['date'] }}')" @class([
                             'shrink-0 rounded-2xl px-4 py-2.5 text-left transition',
@@ -153,7 +157,7 @@ new #[Title('Prestito a casa')] class extends Component {
                     @foreach ($this->headsets as $headset)
                         <label wire:key="h-{{ $headset->id }}" @class(['cursor-pointer' => $headset->free, 'cursor-not-allowed opacity-50' => ! $headset->free])>
                             <input type="radio" wire:model="headsetId" value="{{ $headset->id }}" class="peer sr-only" @disabled(! $headset->free)>
-                            <span class="flex items-center gap-2.5 rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/10 transition peer-checked:bg-sky-500 peer-checked:ring-sky-400">
+                            <span class="flex items-center gap-2.5 rounded-2xl bg-white/5 px-3 py-2.5 ring-1 ring-white/10 transition peer-checked:bg-grape peer-checked:ring-grape">
                                 <x-headset-number :headset="$headset" size="sm" />
                                 <span class="flex min-w-0 flex-col">
                                     <span class="text-sm font-semibold text-white">{{ $headset->label() }}</span>
@@ -171,7 +175,7 @@ new #[Title('Prestito a casa')] class extends Component {
     @endif
 
     <section class="space-y-3">
-        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">I tuoi prestiti</h2>
+        <h2 class="font-display text-xl font-normal tracking-tight text-white">I tuoi prestiti</h2>
         <div class="divide-y divide-white/10 overflow-hidden rounded-[1.75rem] bg-zinc-900/60 ring-1 ring-white/10">
             @forelse ($this->myLoans as $loan)
                 <div wire:key="l-{{ $loan->id }}" class="flex items-center justify-between gap-3 px-5 py-3.5">
@@ -186,7 +190,7 @@ new #[Title('Prestito a casa')] class extends Component {
                         <span @class([
                             'rounded-full px-2.5 py-1 text-xs font-medium',
                             'bg-amber-500/15 text-amber-300' => $loan->status === 'in_attesa',
-                            'bg-emerald-500/15 text-emerald-300' => $loan->status === 'approvato',
+                            'bg-lime/15 text-lime' => $loan->status === 'approvato',
                             'bg-zinc-800 text-zinc-400' => in_array($loan->status, ['riconsegnato', 'rifiutato']),
                             'bg-red-500/15 text-red-300' => $loan->status === 'in_ritardo',
                         ])>{{ \App\Models\Loan::STATUSES[$loan->status] }}</span>

@@ -16,6 +16,14 @@ export default defineConfig({
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
+                // Titoli larghi e pesanti (stile poster) e note scritte a mano (stile pennarello).
+                bunny('Unbounded', {
+                    // 300 = titoli grandi e sottili (stile vetro, 02/12); 600–900 = numeri e titoli da poster.
+                    weights: [300, 400, 600, 800, 900],
+                }),
+                bunny('Permanent Marker', {
+                    weights: [400],
+                }),
             ],
         }),
         tailwindcss(),

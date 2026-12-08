@@ -26,6 +26,9 @@ class Term extends Model
         ];
     }
 
+    /**
+     * @return HasMany<SchoolBreak, $this>
+     */
     public function breaks(): HasMany
     {
         return $this->hasMany(SchoolBreak::class);

@@ -32,6 +32,11 @@ new #[Title('Profile settings')] class extends Component {
     {
         $user = Auth::user();
 
+        // Quest: l'email NON si cambia da qui. È l'identità della scuola (e il collegamento con Google);
+        // cambiarla permetterebbe di prendere l'indirizzo di un compagno, e senza server di posta
+        // l'account resterebbe "da verificare" e bloccato fuori dall'app. Si cambia solo il nome.
+        $this->email = $user->email;
+
         if (config('fortify.lowercase_usernames')) {
             $this->email = Str::lower($this->email);
         }
@@ -86,12 +91,13 @@ new #[Title('Profile settings')] class extends Component {
 
     <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
+    <x-pages::settings.layout :heading="__('Profile')" subheading="Puoi cambiare il nome con cui compari nell'app.">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
             <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
 
             <div>
-                <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
+                <flux:input wire:model="email" :label="__('Email')" type="email" readonly disabled autocomplete="email"
+                    description="È l'email della scuola con cui sei registrato: non si può cambiare." />
 
                 @if ($this->hasUnverifiedEmail)
                     <div>

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Headset;
 use App\Models\Loan;
+use App\Models\SchoolBreak;
+use App\Models\Term;
 use App\Models\User;
 use App\Services\BookingNotAllowed;
 use App\Services\LoanService;
@@ -30,6 +32,12 @@ class LoanRulesTest extends TestCase
         $this->loans = new LoanService;
         Headset::create(['name' => 'Quest 3 · 1']);
         Headset::create(['name' => 'Quest 3 · 2']);
+
+        // La 4B è a scuola tutti i giorni feriali (serve: il ritiro è possibile solo nei giorni di scuola della classe).
+        $term = Term::create(['name' => 'T1', 'starts_on' => '2026-09-14', 'ends_on' => '2026-12-23']);
+        foreach (range(1, 5) as $wd) {
+            SchoolBreak::create(['term_id' => $term->id, 'classe' => '4B', 'weekday' => $wd, 'position' => 1, 'starts_at' => '10:55', 'ends_at' => '11:05']);
+        }
     }
 
     private function student(): User

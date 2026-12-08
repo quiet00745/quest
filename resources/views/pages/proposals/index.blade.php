@@ -112,11 +112,7 @@ new #[Title('Proposte di app')] class extends Component {
 }; ?>
 
 <div class="mx-auto w-full max-w-4xl space-y-8">
-    <header class="space-y-1">
-        <p class="text-sm font-medium tracking-wide text-sky-400 uppercase">Quest</p>
-        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Proposte di app</h1>
-        <p class="text-zinc-400">Quale app vorresti sui visori? Proponila e vota quelle dei compagni: il prof sceglie tra le più votate.</p>
-    </header>
+    <x-page-header eyebrow="Dite la vostra" title="Proposte di app" description="Quale app vorresti sui visori? Proponila e vota quelle dei compagni: il prof sceglie tra le più votate." />
 
     {{-- Nuova proposta --}}
     <form wire:submit="propose" class="grid gap-4 rounded-[1.75rem] bg-zinc-900/60 p-5 ring-1 ring-white/10 backdrop-blur-xl sm:grid-cols-2 sm:p-6">
@@ -156,7 +152,7 @@ new #[Title('Proposte di app')] class extends Component {
                     @disabled(! $open)
                     @class([
                         'flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl ring-1 transition',
-                        'bg-sky-500 text-white ring-sky-400' => $proposal->voted,
+                        'bg-grape text-white ring-grape' => $proposal->voted,
                         'bg-white/5 text-zinc-300 ring-white/10 hover:ring-white/30' => ! $proposal->voted && $open,
                         'bg-white/5 text-zinc-600 ring-white/5' => ! $open,
                     ])
@@ -168,12 +164,12 @@ new #[Title('Proposte di app')] class extends Component {
 
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="text-lg font-semibold text-white">{{ $proposal->name }}</h2>
+                        <h2 class="font-display text-xl font-normal tracking-tight text-white">{{ $proposal->name }}</h2>
                         <span @class([
                             'rounded-full px-2 py-0.5 text-xs font-medium',
                             'bg-amber-500/15 text-amber-300' => $proposal->status === 'in_attesa',
-                            'bg-sky-500/15 text-sky-300' => $proposal->status === 'approvata',
-                            'bg-emerald-500/15 text-emerald-300' => $proposal->status === 'acquistata',
+                            'bg-grape/20 text-violet-200' => $proposal->status === 'approvata',
+                            'bg-lime/15 text-lime' => $proposal->status === 'acquistata',
                             'bg-red-500/15 text-red-300' => $proposal->status === 'rifiutata',
                         ])>{{ \App\Models\AppProposal::STATUSES[$proposal->status] }}</span>
                         @if ($proposal->price !== null)
@@ -184,7 +180,7 @@ new #[Title('Proposte di app')] class extends Component {
                     <p class="mt-2 text-xs text-zinc-500">
                         Proposta da {{ $proposal->user->name }} · {{ $proposal->created_at->locale('it')->diffForHumans() }}
                         @if ($proposal->link)
-                            · <a href="{{ $proposal->link }}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">Vedi nello store ↗</a>
+                            · <a href="{{ $proposal->link }}" target="_blank" rel="noopener noreferrer" class="text-lime hover:underline">Vedi nello store ↗</a>
                         @endif
                     </p>
 

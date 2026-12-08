@@ -7,8 +7,9 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Chi non è ancora stato accettato dal prof (o è stato rifiutato)
- * non vede l'app: viene mandato alla pagina "Richiesta di accesso".
+ * Dal 01/12 non c'è più l'approvazione del prof: chi si registra entra subito.
+ * Resta un solo controllo: un allievo entrato con Google la prima volta non ha ancora
+ * la classe, quindi prima di usare l'app viene mandato a sceglierla.
  */
 class EnsureUserIsApproved
 {
@@ -16,7 +17,7 @@ class EnsureUserIsApproved
     {
         $user = $request->user();
 
-        if ($user && $user->status !== 'approvato') {
+        if ($user && $user->needsClasse()) {
             return redirect()->route('access.pending');
         }
 

@@ -82,7 +82,7 @@ class AdminScheduleTest extends TestCase
 
         // Clic su mercoledì alle 10:47 → si arrotonda a 10:45, pausa di 10 minuti solo di mercoledì.
         Livewire::actingAs($this->prof())->test('pages::admin.breaks', ['term' => $term])
-            ->call('addAt', 3, 10 * 60 + 47)
+            ->call('prefillAt', 3, 10 * 60 + 47)
             ->assertSet('weekdays', [3])
             ->assertSet('starts_at', '10:45')
             ->assertSet('ends_at', '10:55')

@@ -73,21 +73,17 @@ new #[Title('Prestiti')] class extends Component {
 }; ?>
 
 <div class="mx-auto w-full max-w-4xl space-y-8">
-    <header class="space-y-1">
-        <p class="text-sm font-medium tracking-wide text-sky-400 uppercase">Amministrazione</p>
-        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Prestiti a casa</h1>
-        <p class="text-zinc-400">Approva le richieste e segna i visori riconsegnati. I prestiti scaduti diventano "in ritardo" e l'allievo viene bloccato in automatico.</p>
-    </header>
+    <x-page-header eyebrow="Amministrazione" title="Prestiti a casa" description="Approva le richieste e segna i visori riconsegnati. I prestiti scaduti diventano «in ritardo» e l'allievo viene bloccato in automatico." />
 
     @foreach ([
         ['Richieste da approvare', $this->pending, 'pending'],
         ['Visori fuori', $this->out, 'out'],
     ] as [$heading, $loans, $kind])
         <section class="space-y-3">
-            <h2 class="flex items-center gap-2 text-lg font-semibold text-white">
+            <h2 class="flex items-center gap-2 font-display text-xl font-normal tracking-tight text-white">
                 {{ $heading }}
                 @if ($loans->isNotEmpty())
-                    <span class="rounded-full bg-sky-500 px-2 py-0.5 text-xs font-semibold text-white">{{ $loans->count() }}</span>
+                    <span class="rounded-full bg-lime px-2 py-0.5 text-xs font-bold text-black">{{ $loans->count() }}</span>
                 @endif
             </h2>
 
@@ -123,7 +119,7 @@ new #[Title('Prestiti')] class extends Component {
     @endforeach
 
     <section class="space-y-3">
-        <h2 class="text-lg font-semibold text-white">Ultimi chiusi</h2>
+        <h2 class="font-display text-xl font-normal tracking-tight text-white">Ultimi chiusi</h2>
         <div class="divide-y divide-white/10 overflow-hidden rounded-[1.75rem] bg-zinc-900/60 ring-1 ring-white/10">
             @forelse ($this->history as $loan)
                 <div wire:key="hist-{{ $loan->id }}" class="flex items-center justify-between px-5 py-3 text-sm">

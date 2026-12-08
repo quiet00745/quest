@@ -38,14 +38,39 @@ class SchoolBreak extends Model
         6 => 'Sabato',
     ];
 
+    /**
+     * @return BelongsTo<Term, $this>
+     */
     public function term(): BelongsTo
     {
         return $this->belongsTo(Term::class);
     }
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'break_id');
+    }
+
+    /**
+     * La classe è a scuola quel giorno? Sì se, nel trimestre di quella data, ha almeno una pausa
+     * in quel giorno della settimana (es. IFTS lunedì–mercoledì, 4B giovedì–venerdì).
+     * I giorni di scuola quindi si decidono dal calendario delle pause, senza un'impostazione a parte.
+     */
+    public static function classHasSchool(string $classe, CarbonInterface $date): bool
+    {
+        if ($date->isWeekend()) {
+            return false;
+        }
+
+        $term = Term::forDate($date);
+
+        return $term !== null && static::where('term_id', $term->id)
+            ->where('classe', $classe)
+            ->where('weekday', $date->dayOfWeekIso)
+            ->exists();
     }
 
     /**

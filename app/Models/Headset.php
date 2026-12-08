@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Date;
 
 /**
  * Un visore Meta Quest.
@@ -16,8 +18,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $model 'quest3' o 'quest2'
  * @property bool $available
  * @property string|null $note
+ * @property CarbonInterface|null $cared_at ultima volta che è stato caricato e igienizzato
  */
-#[Fillable(['number', 'name', 'model', 'available', 'note'])]
+#[Fillable(['number', 'name', 'model', 'available', 'note', 'cared_at'])]
 class Headset extends Model
 {
     /** I modelli di visore della scuola, con il nome da mostrare. */
@@ -51,14 +54,67 @@ class Headset extends Model
     {
         return [
             'available' => 'boolean',
+            'cared_at' => 'datetime',
         ];
     }
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
+    /**
+     * @return HasMany<HeadsetReport, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(HeadsetReport::class);
+    }
+
+    /**
+     * Funzione 9: l'ultima volta che il visore è stato usato
+     * (fine di una pausa prenotata già passata, oppure riconsegna di un prestito).
+     */
+    public function lastUsedAt(): ?CarbonInterface
+    {
+        $lastBooking = $this->bookings()
+            ->notCancelled()
+            ->whereDate('date', '<=', today()->toDateString())
+            ->with('schoolBreak')
+            ->orderByDesc('date')
+            ->limit(20)
+            ->get()
+            ->map(fn (Booking $booking) => $booking->endsAt())
+            ->filter(fn (CarbonInterface $end) => $end->isPast())
+            ->max();
+
+        $lastReturn = $this->loans()->whereNotNull('returned_at')->max('returned_at');
+        $lastReturn = $lastReturn ? Date::parse($lastReturn) : null;
+
+        return collect([$lastBooking, $lastReturn])->filter()->max();
+    }
+
+    /**
+     * Da caricare e igienizzare: usato dopo l'ultima pulizia (o mai pulito da quando è stato usato).
+     */
+    public function needsCare(): bool
+    {
+        $lastUse = $this->lastUsedAt();
+
+        return $lastUse !== null && ($this->cared_at === null || $lastUse->greaterThan($this->cared_at));
+    }
+
+    public function markCared(): void
+    {
+        $this->update(['cared_at' => now()]);
+    }
+
+    /**
+     * @return HasMany<Loan, $this>
+     */
     public function loans(): HasMany
     {
         return $this->hasMany(Loan::class);
@@ -66,6 +122,8 @@ class Headset extends Model
 
     /**
      * Solo i visori funzionanti: Headset::available()->get()
+     *
+     * @param  Builder<Headset>  $query
      */
     public function scopeAvailable(Builder $query): void
     {

@@ -17,6 +17,8 @@ class UserSeeder extends Seeder
         $users = [
             // nome, email, classe, ruolo, permessi
             ['Prof Demo', 'prof@quest.test', null, 'admin', null],
+            // Secondo amministratore (richiesto dagli autori il 01/12): stessi poteri del prof.
+            ['Admin Quest', 'admin@quest.test', null, 'admin', null],
             ['Sara Bianchi', 'sara@quest.test', '4B', 'subadmin', ['approvare_prestiti', 'gestire_visori', 'gestire_utenti']],
             ['Luca Rossi', 'luca@quest.test', '4B', 'studente', null],
             ['Giulia Verdi', 'giulia@quest.test', '4B', 'studente', null],
@@ -36,9 +38,5 @@ class UserSeeder extends Seeder
                 'permissions' => $permissions,
             ]);
         }
-
-        // Richieste di accesso in attesa del prof, per provare la pagina "Utenti".
-        User::factory()->pending()->create(['name' => 'Nuovo Allievo', 'email' => 'nuovo@quest.test', 'classe' => '4B']);
-        User::factory()->pending()->create(['name' => 'Altra Richiesta', 'email' => 'richiesta@quest.test', 'classe' => 'IFTS']);
     }
 }

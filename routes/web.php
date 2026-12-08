@@ -1,9 +1,17 @@
 <?php
 
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\GoogleLoginController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+
+// Slide della presentazione (pubbliche: si aprono dal tablet senza login).
+Route::view('slide', 'slide')->name('slide');
+Route::view('copione', 'copione')->name('copione');
+
+// "Adesso": stato dei visori in tempo reale da proiettare in aula (pubblica, senza nomi).
+Route::livewire('adesso', 'pages::now')->name('now');
 
 // Accedi con Google (solo per chi non ha già fatto il login).
 Route::middleware('guest')->group(function () {
@@ -39,6 +47,22 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
 
     // Visori: segnare guasti/scarichi o aggiungerne (permesso "gestire_visori").
     Route::livewire('admin/visori', 'pages::admin.headsets')->middleware('can:gestire_visori')->name('admin.headsets');
+    // Scheda di un visore con lo storico (contiene i nomi: solo per chi gestisce i visori).
+    Route::livewire('admin/visori/{headset}', 'pages::admin.headset-show')->middleware('can:gestire_visori')->name('admin.headsets.show');
+
+    // Avvisi a tutti e giorni di chiusura (funzioni 16 e 17): chi gestisce gli orari.
+    Route::livewire('admin/avvisi', 'pages::admin.notices')->middleware('can:gestire_orari')->name('admin.notices');
+
+    // Statistiche ed esportazione (funzioni 15 e 18): chi può vedere le prenotazioni di tutti.
+    Route::middleware('can:gestire_prenotazioni')->prefix('admin')->name('admin.')->group(function () {
+        Route::livewire('statistiche', 'pages::admin.stats')->name('stats');
+        Route::get('esporta/prenotazioni.csv', [ExportController::class, 'bookingsCsv'])->name('export.bookings');
+        Route::get('esporta/prestiti.csv', [ExportController::class, 'loansCsv'])->name('export.loans');
+        Route::get('esporta/stampa', [ExportController::class, 'print'])->name('export.print');
+    });
+
+    // Segnala un problema su un visore: tutti gli utenti accettati.
+    Route::livewire('segnala', 'pages::reports.create')->name('reports.create');
 
     // Proposte di nuove app: tutti propongono e votano; lo stato lo cambia chi ha "gestire_proposte".
     Route::livewire('proposte', 'pages::proposals.index')->name('proposals.index');

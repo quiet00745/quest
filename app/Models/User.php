@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,7 +22,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int $id
  * @property string $name
  * @property string $email
- * @property Carbon|null $email_verified_at
+ * @property CarbonInterface|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -32,9 +33,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $google_id
  * @property string|null $classe '4B', 'IFTS' o null (prof)
  * @property string $role 'studente', 'subadmin' o 'admin'
- * @property array|null $permissions permessi del subadmin scelti dal prof
+ * @property list<string>|null $permissions permessi del subadmin scelti dal prof
  * @property Carbon|null $blocked_at pieno = bloccato per prestito in ritardo
- * @property string $status 'in_attesa', 'approvato' o 'rifiutato' (richiesta di accesso)
+ * @property string $status 'approvato' per tutti (dal 01/12 non c'è più l'approvazione del prof; prima anche 'in_attesa' e 'rifiutato')
  */
 #[Fillable(['name', 'email', 'password', 'google_id', 'classe', 'role', 'status', 'permissions', 'blocked_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -82,6 +83,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->role === 'admin';
     }
 
+    /**
+     * Un allievo entrato con Google la prima volta non ha ancora la classe:
+     * prima di usare l'app deve sceglierla (il prof non ha classe e non deve sceglierla).
+     */
+    public function needsClasse(): bool
+    {
+        return ! $this->isAdmin() && $this->classe === null;
+    }
+
     public function isBlocked(): bool
     {
         return $this->blocked_at !== null;
@@ -101,16 +111,25 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             && in_array($permission, $this->permissions ?? [], true);
     }
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
+    /**
+     * @return HasMany<Loan, $this>
+     */
     public function loans(): HasMany
     {
         return $this->hasMany(Loan::class);
     }
 
+    /**
+     * @return HasMany<AppProposal, $this>
+     */
     public function proposals(): HasMany
     {
         return $this->hasMany(AppProposal::class);
@@ -118,6 +137,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     /**
      * Le proposte che l'utente ha votato.
+     *
+     * @return BelongsToMany<AppProposal, $this>
      */
     public function votedProposals(): BelongsToMany
     {

@@ -10,7 +10,7 @@ Ogni volta che l'utente scrive un prompt, prima di fare qualsiasi altra cosa, ag
 
 ## Il progetto
 
-"Quest": applicazione web per la scuola (corso 9dreams) che permette di:
+"Quest": applicazione web per la scuola, realizzata da due membri dell'associazione no profit 9dreams (non è un corso: precisazione degli autori del 02/12), che permette di:
 - prenotare i 5 visori Meta Quest durante le pause delle lezioni;
 - proporre nuove applicazioni da acquistare per i visori.
 
@@ -23,17 +23,19 @@ Le esigenze NON vanno inventate: le raccolgono gli autori con interviste (compag
 - Obbligatorie: ultima versione di Laravel e ultima versione di Tailwind CSS.
 - Database: **SQLite** (deciso dagli autori il 30/11).
 - Ambiente di sviluppo: **WSL** (deciso dagli autori il 30/11). Ubuntu 26.04 su WSL 2 con PHP 8.5.4, Composer 2.9.5, Node 24.22.3 LTS (da NodeSource), npm 11.19.1, SQLite 3.46.1, git 2.53.0.
-- Repository di lavoro: `~/prenotazioni-meta-quest` dentro Ubuntu (la vecchia copia in Windows non si usa più). Il push da WSL usa il Git Credential Manager di Windows (`credential.helper` globale in Ubuntu).
+- Repository GitHub: `quiet00745/quest` (rinominato da prenotazioni-meta-quest il 01/12, come chiede la consegna). Cartella di lavoro: `~/prenotazioni-meta-quest` dentro Ubuntu (la vecchia copia in Windows non si usa più). Il push da WSL usa il Git Credential Manager di Windows (`credential.helper` globale in Ubuntu).
 - Base del progetto: **starter kit Livewire** (deciso dagli autori il 30/11): Laravel 13.44.1, Livewire 4, Flux UI 2 (componenti grafici), Tailwind CSS 4.3.5, Vite+ per compilare gli asset. Login, registrazione e profilo sono già forniti dallo starter kit.
 - Laravel Boost 2.10 (dev): linee guida Laravel in fondo a questo file (blocco laravel-boost-guidelines), skill in .claude/ e server MCP in .mcp.json (questi due restano locali, esclusi dal .gitignore dello starter kit). CLAUDE.md invece NON va mai nel .gitignore: la riga /CLAUDE.md dello starter kit è stata tolta il 30/11.
-- Altre librerie: da decidere (Claude propone alternative con pro e contro, la scelta è degli autori).
+- Altre librerie scelte dagli autori: Laravel Socialite ("Accedi con Google"), @google/model-viewer (modelli 3D dei visori, caricato solo nelle pagine che lo usano). Per nuove librerie Claude propone alternative con pro e contro, la scelta è degli autori.
+- README.md: comandi di installazione provati su un clone pulito il 01/12 (tutti i passi ok, 95 test superati). Se cambiano i passi di installazione, aggiornarlo e riprovarlo.
 - Dopo il clone servono: `composer install`, `cp .env.example .env`, `php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate`, `npm install`, `npm run build` (oppure `composer setup`).
 
 ## Calendario
 
 - Lun 30/11: introduzione + 3 ore di lavoro
 - Mar 1/12: 2 ore di lavoro (+ casa)
-- Mer 2/12: consegna a inizio lezione (tag `v1.0`) e presentazione
+- ~~Mer 2/12: consegna a inizio lezione (tag `v1.0`) e presentazione~~
+- **Proroga (comunicata dagli autori il 02/12):** il prof ha prolungato il tempo disponibile fino a **mercoledì 9/12**, giorno della consegna e della presentazione. Il tag `v1.0` si crea entro quella data, e sempre solo quando gli autori lo chiedono.
 
 Priorità: prima la prenotazione funzionante, poi le funzioni in più.
 
@@ -51,13 +53,15 @@ App funzionante, ANALISI.md, CLAUDE.md, prompt.md, README.md (installazione e av
 - Spiegare il codice scritto, in modo che entrambi gli autori sappiano rispondere alle domande.
 - Git: Claude fa un commit ogni volta che completa un passo (deciso dagli autori il 30/11), con messaggi chiari e specifici in italiano (mai "modifiche"), e spiega il perché del commit. Autore dei commit: Vasile Negru (config locale del repository); in fondo a ogni messaggio aggiungere `Co-authored-by: Filippo Marcon <f.marcon@donboscosandona.it>`. Un branch per funzionalità (branch e merge li decidono gli autori). Mai caricare `.env` o `vendor`.
 - Dopo aver creato o cambiato una vista con classi Tailwind nuove: `npm run build` (oppure tenere acceso `npm run dev`), altrimenti le classi non esistono nel CSS.
+- Design (deciso dagli autori il 01/12, mix di tre home di esempio): nero con accento lime (`lime`) e viola (`grape`), pannelli scuri `bg-panel`, titoli da poster con `font-display` (Unbounded), note a mano con `font-marker` (Permanent Marker), scarabocchi con il componente `<x-doodle>`, pulsanti a pillola, etichette con il pallino sul visore 3D. Non usare immagini/loghi/personaggi degli esempi: al posto delle foto ci sono i visori 3D.
+- Tag v1.0: Claude lo crea e lo carica SOLO quando gli autori lo chiedono esplicitamente (deciso il 01/12). Mai di propria iniziativa.
 - Plugin attivi (installati dagli autori il 30/11): frontend-design e claude-md-management. Per disegnare le pagine usare il plugin frontend-design. Grafica curata, coerente e comoda anche su tablet e telefono.
 
 ## Database (struttura decisa dagli autori il 30/11)
 
 | Tabella | Campi principali | Note |
 |---|---|---|
-| users | name, email, google_id, classe (`4B`/`IFTS`), role (`studente`/`subadmin`/`admin`), status (`in_attesa`/`approvato`/`rifiutato`), permissions (JSON), blocked_at | password solo per gli utenti di prova del seeder |
+| users | name, email, google_id, classe (`4B`/`IFTS`), role (`studente`/`subadmin`/`admin`), status (`approvato` per tutti dal 01/12), permissions (JSON), blocked_at | password solo per gli utenti di prova del seeder |
 | headsets | name, available, note | i 5 visori |
 | terms | name, starts_on, ends_on | i 3 trimestri |
 | breaks | term_id, classe, weekday, position (n° del turno), starts_at, ends_at | pause che si ripetono ogni settimana |
@@ -68,7 +72,7 @@ App funzionante, ANALISI.md, CLAUDE.md, prompt.md, README.md (installazione e av
 
 - Permessi dei subadmin: lista JSON in `users.permissions`, scelti dal prof.
 - Classi: colonna di testo (`4B`, `IFTS`), niente tabella a parte.
-- Login: "Accedi con Google" (solo @donboscosandona.it) → richiesta di accesso "in_attesa" che il prof accetta o rifiuta (deciso il 30/11, sostituisce l'elenco di email autorizzate). Le email in `QUEST_ADMIN_EMAILS` (.env) entrano subito come admin. Email + password solo per gli utenti di prova; registrazione libera disattivata.
+- Login: "Accedi con Google" (solo @donboscosandona.it, compare solo se nel .env ci sono le chiavi Google) oppure Registrati con email della scuola + classe. **Nessuna approvazione del prof** (decisa il 30/11, tolta dagli autori il 01/12): si entra subito; chi entra con Google la prima volta sceglie solo la classe. Le email in `QUEST_ADMIN_EMAILS` (.env) diventano admin solo con Google; con Registrati si è sempre studenti, e quando Google si collega a un account registrato a mano la vecchia password smette di valere (controllo generale del 02/12). L'email non si cambia dal profilo.
 - Le chiavi Google (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) vanno SOLO nel `.env`, mai nel repository.
 - Anche il prof (admin) può prenotare e chiedere prestiti; solo il prof può sbloccare un allievo (svuota `blocked_at`).
 - Regole di prenotazione e prestito: vedi ANALISI.md (R11–R15, R23–R30).

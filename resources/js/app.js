@@ -2,6 +2,12 @@
  * JavaScript di Quest.
  */
 
+// Funzione 19: registra il service worker (public/sw.js), così l'app si può installare sul telefono
+// e se manca la rete mostra la pagina "sei offline". I browser lo permettono solo su https o localhost.
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+
 // Il visualizzatore 3D (model-viewer, ~1 MB) si carica solo nelle pagine che lo usano:
 // all'apertura della pagina e anche quando ci si arriva dal menu (wire:navigate non ricarica la pagina).
 function loadModelViewer() {

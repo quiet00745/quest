@@ -10,8 +10,10 @@ use Illuminate\Database\Seeder;
  * I 3 trimestri dell'anno 2026/27 con le pause di 4B e IFTS (orari di esempio,
  * l'admin li cambia dall'app). Ogni trimestre ha orari un po' diversi.
  *
- * Alcune pause di 4B e IFTS si sovrappongono (es. 11:00-11:05) apposta:
- * così si può provare che lo stesso visore non viene dato a due classi insieme.
+ * Come nella realtà, le due classi sono a scuola in giorni diversi:
+ * l'IFTS da lunedì a mercoledì, la 4B giovedì e venerdì.
+ * (Se in futuro due classi avessero pause sovrapposte nello stesso giorno,
+ * BookingService impedisce comunque di dare lo stesso visore a tutte e due.)
  */
 class TermSeeder extends Seeder
 {
@@ -30,11 +32,17 @@ class TermSeeder extends Seeder
             'IFTS' => [['10:00', '10:10'], ['11:00', '11:15'], ['13:00', '13:30'], ['15:00', '15:10']],
         ];
 
+        // Giorni di scuola di ogni classe (1 = lunedì ... 5 = venerdì).
+        $schoolDays = [
+            '4B' => [4, 5],
+            'IFTS' => [1, 2, 3],
+        ];
+
         foreach ($terms as [$name, $startsOn, $endsOn, $shift]) {
             $term = Term::create(['name' => $name, 'starts_on' => $startsOn, 'ends_on' => $endsOn]);
 
             foreach ($breaks as $classe => $slots) {
-                foreach (range(1, 5) as $weekday) {           // da lunedì a venerdì
+                foreach ($schoolDays[$classe] as $weekday) {
                     foreach ($slots as $i => [$start, $end]) {
                         SchoolBreak::create([
                             'term_id' => $term->id,

@@ -19,7 +19,19 @@ new class extends Component {
             'password' => $this->currentPasswordRules(),
         ]);
 
-        tap(Auth::user(), $logout(...))->delete();
+        // Quest: chi è bloccato o ha ancora un visore a casa non può cancellarsi da solo:
+        // eliminando l'account sparirebbero il prestito e il blocco (e ci si potrebbe registrare di nuovo "puliti").
+        $user = Auth::user();
+        $visoreFuori = $user->loans()->whereIn('status', ['approvato', 'in_ritardo'])->whereNull('returned_at')->exists();
+        if ($user->isBlocked() || $visoreFuori) {
+            $this->addError('password', $visoreFuori
+                ? 'Hai ancora un visore a casa: riportalo prima di eliminare l\'account.'
+                : 'Il tuo account è bloccato: parlane con il prof prima di eliminarlo.');
+
+            return;
+        }
+
+        tap($user, $logout(...))->delete();
 
         $this->redirect('/', navigate: true);
     }

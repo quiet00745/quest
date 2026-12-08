@@ -161,7 +161,7 @@ return [
     */
 
     'features' => [
-        // Features::registration(),  // disattivata: si entra solo con Google (email autorizzate) o con gli utenti di prova
+        Features::registration(),  // riattivata il 01/12: registrazione con email della scuola e classe, poi il prof accetta
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

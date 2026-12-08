@@ -10,15 +10,12 @@ use Livewire\Component;
 
 /**
  * Admin: gestione degli utenti.
- *  - Richieste di accesso: accetta (eventualmente correggendo la classe) o rifiuta.
- *    Può farlo il prof o un subadmin con il permesso "gestire_utenti".
+ *  - Elenco di tutti gli iscritti (dal 01/12 si entra subito, senza approvazione del prof).
  *  - Solo il prof: rendere un allievo subadmin e scegliere i suoi permessi (R17),
- *    sbloccare chi è stato bloccato per un prestito in ritardo (R30).
+ *    sbloccare chi è stato bloccato per un prestito in ritardo (R30),
+ *    eliminare il profilo di un allievo o di un subadmin (R40).
  */
 new #[Title('Utenti')] class extends Component {
-    /** Classe scelta per ogni richiesta, modificabile prima di accettare: [user_id => classe]. */
-    public array $classi = [];
-
     /** Utente di cui il prof sta modificando ruolo e permessi. */
     public ?int $editingId = null;
 
@@ -26,60 +23,15 @@ new #[Title('Utenti')] class extends Component {
 
     public array $permissions = [];
 
-    public function mount(): void
-    {
-        foreach ($this->requests->merge($this->rejected) as $request) {
-            $this->classi[$request->id] = $request->classe ?? User::CLASSI[0];
-        }
-    }
-
     private function me(): User
     {
         return Auth::user();
     }
 
     #[Computed]
-    public function requests(): Collection
-    {
-        return User::where('status', 'in_attesa')->orderBy('created_at')->get();
-    }
-
-    #[Computed]
     public function approved(): Collection
     {
-        return User::where('status', 'approvato')->orderBy('classe')->orderBy('name')->get();
-    }
-
-    #[Computed]
-    public function rejected(): Collection
-    {
-        return User::where('status', 'rifiutato')->orderBy('name')->get();
-    }
-
-    public function accept(int $id): void
-    {
-        $user = User::findOrFail($id);
-        $classe = $this->classi[$id] ?? $user->classe;
-
-        if (! in_array($classe, User::CLASSI, true)) {
-            Flux::toast(variant: 'danger', text: 'Scegli la classe prima di accettare.');
-
-            return;
-        }
-
-        $user->update(['status' => 'approvato', 'classe' => $classe]);
-        Flux::toast(variant: 'success', text: "{$user->name} può usare Quest ({$classe}).");
-    }
-
-    public function reject(int $id): void
-    {
-        $user = User::findOrFail($id);
-        if ($user->isAdmin() || $user->is($this->me())) {
-            return;
-        }
-
-        $user->update(['status' => 'rifiutato']);
-        Flux::toast(text: "Richiesta di {$user->name} rifiutata.");
+        return User::orderBy('classe')->orderBy('name')->get();
     }
 
     public function edit(int $id): void
@@ -117,6 +69,35 @@ new #[Title('Utenti')] class extends Component {
         Flux::toast(variant: 'success', text: "{$user->name} è stato sbloccato.");
     }
 
+    /**
+     * Elimina il profilo di un allievo o di un subadmin (solo il prof).
+     * Con il profilo il database cancella anche prenotazioni, prestiti, proposte e voti (cascadeOnDelete).
+     */
+    public function deleteUser(int $id): void
+    {
+        $this->authorizeProf();
+        $user = User::findOrFail($id);
+
+        if ($user->isAdmin() || $user->is($this->me())) {
+            Flux::toast(variant: 'danger', text: 'Gli amministratori non si possono eliminare da qui.');
+
+            return;
+        }
+
+        // Chi ha ancora un visore a casa non si elimina: si perderebbe traccia di chi lo ha.
+        $visoreFuori = $user->loans()->whereIn('status', ['approvato', 'in_ritardo'])->whereNull('returned_at')->exists();
+        if ($visoreFuori) {
+            Flux::toast(variant: 'danger', heading: 'Non si può eliminare', text: "{$user->name} ha ancora un visore a casa: segna prima la riconsegna in Prestiti.");
+
+            return;
+        }
+
+        $name = $user->name;
+        $user->delete();
+        $this->reset('editingId');
+        Flux::toast(variant: 'success', text: "Profilo di {$name} eliminato.");
+    }
+
     private function authorizeProf(): void
     {
         abort_unless($this->me()->isAdmin(), 403, 'Solo il prof può farlo.');
@@ -124,45 +105,11 @@ new #[Title('Utenti')] class extends Component {
 }; ?>
 
 <div class="mx-auto w-full max-w-4xl space-y-8">
-    <header class="space-y-1">
-        <p class="text-sm font-medium tracking-wide text-sky-600 uppercase dark:text-sky-400">Amministrazione</p>
-        <h1 class="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">Utenti</h1>
-        <p class="text-zinc-500 dark:text-zinc-400">Accetta o rifiuta chi chiede di usare Quest.</p>
-    </header>
-
-    {{-- Richieste in attesa --}}
-    <section class="space-y-3">
-        <h2 class="flex items-center gap-2 text-lg font-semibold text-zinc-900 dark:text-white">
-            Richieste di accesso
-            @if ($this->requests->isNotEmpty())
-                <span class="rounded-full bg-sky-500 px-2 py-0.5 text-xs font-semibold text-white">{{ $this->requests->count() }}</span>
-            @endif
-        </h2>
-
-        @forelse ($this->requests as $request)
-            <div wire:key="req-{{ $request->id }}" class="flex flex-col gap-4 rounded-[1.75rem] bg-white p-5 ring-1 ring-zinc-200 sm:flex-row sm:items-center sm:justify-between dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
-                <div>
-                    <p class="font-semibold text-zinc-900 dark:text-white">{{ $request->name }}</p>
-                    <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $request->email }} · richiesta {{ $request->created_at->locale('it')->diffForHumans() }}</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <select wire:model="classi.{{ $request->id }}" class="rounded-full border-0 bg-zinc-100 px-3 py-1.5 text-sm font-medium dark:bg-zinc-800 dark:text-white">
-                        @foreach (\App\Models\User::CLASSI as $c)
-                            <option value="{{ $c }}">{{ $c }}</option>
-                        @endforeach
-                    </select>
-                    <flux:button size="sm" variant="primary" wire:click="accept({{ $request->id }})">Accetta</flux:button>
-                    <flux:button size="sm" variant="danger" wire:click="reject({{ $request->id }})" wire:confirm="Rifiutare la richiesta di {{ $request->name }}?">Rifiuta</flux:button>
-                </div>
-            </div>
-        @empty
-            <p class="rounded-[1.75rem] border border-dashed border-zinc-300 p-6 text-center text-zinc-500 dark:border-zinc-700">Nessuna richiesta in attesa.</p>
-        @endforelse
-    </section>
+    <x-page-header eyebrow="Amministrazione" title="Utenti" description="Tutti gli iscritti a Quest. Chi si registra entra subito: qui scegli i subadmin, sblocchi chi è in ritardo ed elimini i profili." />
 
     {{-- Utenti attivi --}}
     <section class="space-y-3">
-        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">Utenti attivi</h2>
+        <h2 class="font-display text-xl font-normal tracking-tight text-white">Iscritti <span class="text-bone/40">· {{ $this->approved->count() }}</span></h2>
         <div class="divide-y divide-zinc-200 overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
             @foreach ($this->approved as $user)
                 <div wire:key="u-{{ $user->id }}" class="px-5 py-4">
@@ -176,7 +123,7 @@ new #[Title('Utenti')] class extends Component {
                                 <span @class([
                                     'rounded-full px-2 py-0.5 text-xs font-medium',
                                     'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' => $user->role === 'admin',
-                                    'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300' => $user->role === 'subadmin',
+                                    'bg-grape/20 text-violet-200' => $user->role === 'subadmin',
                                     'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400' => $user->role === 'studente',
                                 ])>{{ \App\Models\User::ROLES[$user->role] ?? $user->role }}</span>
                                 @if ($user->isBlocked())
@@ -191,6 +138,11 @@ new #[Title('Utenti')] class extends Component {
                                     <flux:button size="sm" variant="primary" wire:click="unblock({{ $user->id }})" wire:confirm="Sbloccare {{ $user->name }}?">Sblocca</flux:button>
                                 @endif
                                 <flux:button size="sm" wire:click="edit({{ $user->id }})">Ruolo e permessi</flux:button>
+                                <flux:button size="sm" variant="danger" icon="trash"
+                                    wire:click="deleteUser({{ $user->id }})"
+                                    wire:confirm="Eliminare il profilo di {{ $user->name }}? Verranno cancellate anche le sue prenotazioni, i prestiti e le proposte. Non si può annullare.">
+                                    Elimina
+                                </flux:button>
                             </div>
                         @endif
                     </div>
@@ -221,17 +173,4 @@ new #[Title('Utenti')] class extends Component {
             @endforeach
         </div>
     </section>
-
-    {{-- Rifiutati --}}
-    @if ($this->rejected->isNotEmpty())
-        <section class="space-y-3">
-            <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">Richieste rifiutate</h2>
-            @foreach ($this->rejected as $user)
-                <div wire:key="rej-{{ $user->id }}" class="flex items-center justify-between rounded-[1.75rem] bg-white px-5 py-3 ring-1 ring-zinc-200 dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
-                    <p class="text-zinc-700 dark:text-zinc-300">{{ $user->name }} <span class="text-sm text-zinc-500">{{ $user->email }}</span></p>
-                    <flux:button size="sm" wire:click="accept({{ $user->id }})">Accetta comunque</flux:button>
-                </div>
-            @endforeach
-        </section>
-    @endif
 </div>

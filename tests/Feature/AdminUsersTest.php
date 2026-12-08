@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\AppProposal;
+use App\Models\Headset;
+use App\Models\Loan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -28,28 +31,6 @@ class AdminUsersTest extends TestCase
             ->get(route('admin.users'))->assertOk();
 
         $this->actingAs($this->prof())->get(route('admin.users'))->assertOk();
-    }
-
-    public function test_il_prof_accetta_una_richiesta_correggendo_la_classe(): void
-    {
-        $request = User::factory()->pending()->create(['classe' => '4B']);
-
-        Livewire::actingAs($this->prof())->test('pages::admin.users')
-            ->set("classi.{$request->id}", 'IFTS')
-            ->call('accept', $request->id);
-
-        $request->refresh();
-        $this->assertSame('approvato', $request->status);
-        $this->assertSame('IFTS', $request->classe);
-    }
-
-    public function test_il_prof_rifiuta_una_richiesta(): void
-    {
-        $request = User::factory()->pending()->create(['classe' => '4B']);
-
-        Livewire::actingAs($this->prof())->test('pages::admin.users')->call('reject', $request->id);
-
-        $this->assertSame('rifiutato', $request->fresh()->status);
     }
 
     public function test_il_prof_rende_subadmin_un_allievo_con_i_permessi_scelti(): void
@@ -80,5 +61,54 @@ class AdminUsersTest extends TestCase
 
         Livewire::actingAs($this->prof())->test('pages::admin.users')->call('unblock', $blocked->id);
         $this->assertNull($blocked->fresh()->blocked_at);
+    }
+
+    public function test_il_prof_elimina_un_allievo_e_un_subadmin_con_i_loro_dati(): void
+    {
+        $student = User::factory()->create(['classe' => '4B']);
+        $subadmin = User::factory()->create(['classe' => 'IFTS', 'role' => 'subadmin', 'permissions' => ['gestire_visori']]);
+        $proposal = AppProposal::create(['user_id' => $student->id, 'name' => 'App', 'reason' => 'Motivo valido']);
+
+        Livewire::actingAs($this->prof())->test('pages::admin.users')
+            ->assertSee('Elimina')
+            ->call('deleteUser', $student->id)
+            ->call('deleteUser', $subadmin->id);
+
+        $this->assertModelMissing($student);
+        $this->assertModelMissing($subadmin);
+        $this->assertModelMissing($proposal);   // cancellata insieme al profilo
+    }
+
+    public function test_non_si_eliminano_admin_se_stessi_o_chi_ha_un_visore_a_casa(): void
+    {
+        $prof = $this->prof();
+        $otherAdmin = User::factory()->create(['role' => 'admin', 'classe' => null]);
+        $withHeadset = User::factory()->create(['classe' => '4B']);
+        Loan::create([
+            'user_id' => $withHeadset->id, 'headset_id' => Headset::create(['name' => 'Quest 3 · 1'])->id,
+            'pickup_date' => today(), 'due_at' => now()->addDay(), 'status' => 'approvato',
+        ]);
+
+        Livewire::actingAs($prof)->test('pages::admin.users')
+            ->call('deleteUser', $otherAdmin->id)
+            ->call('deleteUser', $prof->id)
+            ->call('deleteUser', $withHeadset->id);
+
+        $this->assertModelExists($otherAdmin);
+        $this->assertModelExists($prof);
+        $this->assertModelExists($withHeadset);
+    }
+
+    public function test_solo_il_prof_puo_eliminare_un_profilo(): void
+    {
+        $student = User::factory()->create(['classe' => '4B']);
+        $subadmin = User::factory()->create(['classe' => '4B', 'role' => 'subadmin', 'permissions' => ['gestire_utenti']]);
+
+        Livewire::actingAs($subadmin)->test('pages::admin.users')
+            ->assertDontSee('Eliminare il profilo')
+            ->call('deleteUser', $student->id)
+            ->assertForbidden();
+
+        $this->assertModelExists($student);
     }
 }

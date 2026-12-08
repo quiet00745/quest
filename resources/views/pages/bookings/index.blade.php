@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Booking;
+use App\Models\ClosureDay;
 use App\Models\Headset;
 use App\Models\SchoolBreak;
 use App\Models\Term;
@@ -39,7 +40,8 @@ new #[Title('Prenota un visore')] class extends Component {
     }
 
     /**
-     * I prossimi 6 giorni di scuola (da lunedì a venerdì, dentro un trimestre), a partire da oggi.
+     * I prossimi 6 giorni di scuola DELLA CLASSE scelta (es. IFTS lun–mer, 4B gio–ven), a partire da oggi.
+     * Un giorno è "di scuola" se nel calendario del trimestre la classe ha almeno una pausa.
      */
     #[Computed]
     public function days(): Collection
@@ -47,8 +49,8 @@ new #[Title('Prenota un visore')] class extends Component {
         $days = collect();
         $day = CarbonImmutable::today();
 
-        for ($i = 0; $i < 21 && $days->count() < 6; $i++, $day = $day->addDay()) {
-            if ($day->isWeekend() || ! Term::forDate($day)) {
+        for ($i = 0; $i < 28 && $days->count() < 6; $i++, $day = $day->addDay()) {
+            if (! SchoolBreak::classHasSchool($this->classe, $day)) {
                 continue;
             }
             $days->push([
@@ -116,8 +118,21 @@ new #[Title('Prenota un visore')] class extends Component {
     /**
      * Stato di un visore in una pausa: free, mine, taken, unavailable, loan, closed.
      */
+    /**
+     * Funzione 17: la chiusura (gita, verifica, vacanze) del giorno scelto per questa classe, se c'è.
+     */
+    #[Computed]
+    public function closure(): ?ClosureDay
+    {
+        return ClosureDay::forDay($this->classe, $this->selectedDay);
+    }
+
     public function status(Headset $headset, SchoolBreak $break): string
     {
+        if ($this->closure) {
+            return 'closed';
+        }
+
         $start = $break->startsOn($this->selectedDay);
         if (now()->addMinutes(BookingService::CUTOFF_MINUTES)->greaterThan($start)) {
             // Pausa passata o a meno di 30 minuti: si mostra solo chi l'ha presa.
@@ -139,6 +154,9 @@ new #[Title('Prenota un visore')] class extends Component {
         // Solo chi non ha una classe (il prof) può guardare le pause dell'altra classe.
         if ($this->user()->classe === null && in_array($classe, User::CLASSI, true)) {
             $this->classe = $classe;
+            // L'altra classe ha altri giorni di scuola: si riparte dal suo primo giorno.
+            unset($this->days);
+            $this->date = $this->days->first()['date'] ?? $this->date;
         }
     }
 
@@ -175,11 +193,7 @@ new #[Title('Prenota un visore')] class extends Component {
 
 <div class="mx-auto w-full max-w-4xl space-y-8">
     {{-- Intestazione --}}
-    <header class="space-y-1">
-        <p class="text-sm font-medium tracking-wide text-sky-600 uppercase dark:text-sky-400">Quest</p>
-        <h1 class="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">Prenota un visore</h1>
-        <p class="text-zinc-500 dark:text-zinc-400">Scegli il giorno e tocca un visore libero nella pausa che preferisci.</p>
-    </header>
+    <x-page-header eyebrow="Si gioca!" title="Prenota un visore" description="Scegli il giorno e tocca un visore libero nella pausa che preferisci." />
 
     {{-- Avvisi: bloccato o prenotazione attiva --}}
     @if (auth()->user()->isBlocked())
@@ -188,10 +202,10 @@ new #[Title('Prenota un visore')] class extends Component {
             <p class="text-sm">Non hai riportato un visore in tempo, quindi non puoi prenotare. Rivolgiti al prof.</p>
         </div>
     @elseif ($this->activeBooking)
-        <div class="flex flex-col gap-4 rounded-[1.75rem] border border-sky-200 bg-gradient-to-br from-sky-50 to-indigo-50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-sky-500/30 dark:from-sky-500/10 dark:to-indigo-500/10">
+        <div class="flex flex-col gap-4 rounded-[1.75rem] bg-lime/10 p-5 ring-1 ring-lime/40 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-sm font-medium text-sky-700 dark:text-sky-300">La tua prenotazione</p>
-                <p class="text-lg font-semibold text-zinc-900 dark:text-white">
+                <p class="font-marker text-lg text-lime">La tua prenotazione</p>
+                <p class="font-display text-xl font-normal tracking-tight text-white">
                     {{ $this->activeBooking->headset->label() }} ·
                     {{ ucfirst($this->activeBooking->date->locale('it')->isoFormat('dddd D MMMM')) }} ·
                     {{ $this->activeBooking->schoolBreak->timeRange() }}
@@ -209,7 +223,7 @@ new #[Title('Prenota un visore')] class extends Component {
     {{-- Scelta del giorno --}}
     <section class="space-y-3">
         <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">Giorno</h2>
+            <h2 class="font-display text-xl font-normal tracking-tight text-white">Giorno</h2>
 
             @if (auth()->user()->classe === null)
                 {{-- Il prof può vedere le pause di entrambe le classi --}}
@@ -231,7 +245,7 @@ new #[Title('Prenota un visore')] class extends Component {
             @endif
         </div>
 
-        <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pt-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
             @forelse ($this->days as $d)
                 <button
                     type="button"
@@ -253,8 +267,17 @@ new #[Title('Prenota un visore')] class extends Component {
     </section>
 
     {{-- Pause e visori --}}
+    @if ($this->closure)
+        <div class="flex items-start gap-4 rounded-[1.75rem] bg-amber-500/10 p-5 ring-1 ring-amber-400/40">
+            <flux:icon.no-symbol class="mt-0.5 size-6 shrink-0 text-amber-300" />
+            <div>
+                <p class="font-semibold text-white">Giorno di chiusura: {{ $this->closure->reason }}</p>
+                <p class="text-sm text-bone/70">In questo giorno i visori non si prenotano. Scegli un altro giorno.</p>
+            </div>
+        </div>
+    @endif
     <section class="space-y-3">
-        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">Pause</h2>
+        <h2 class="font-display text-xl font-normal tracking-tight text-white">Pause</h2>
 
         @forelse ($this->breaks as $break)
             <div wire:key="break-{{ $break->id }}" class="rounded-[1.75rem] bg-white p-4 ring-1 ring-zinc-200 sm:p-5 dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
@@ -263,7 +286,7 @@ new #[Title('Prenota un visore')] class extends Component {
                     <p class="font-mono text-sm text-zinc-500 dark:text-zinc-400">{{ $break->timeRange() }}</p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
                     @foreach ($this->headsets as $headset)
                         @php($status = $this->status($headset, $break))
 
@@ -272,25 +295,25 @@ new #[Title('Prenota un visore')] class extends Component {
                                 type="button"
                                 wire:click="book({{ $headset->id }}, {{ $break->id }})"
                                 wire:confirm="Prenotare {{ $headset->label() }} per la {{ $break->position }}ª pausa ({{ $break->timeRange() }})?"
-                                class="group flex items-center gap-2.5 rounded-2xl bg-emerald-50 px-3 py-2.5 text-left ring-1 ring-emerald-200 transition hover:-translate-y-0.5 hover:bg-emerald-100 hover:shadow-md active:translate-y-0 dark:bg-emerald-500/10 dark:ring-emerald-500/30 dark:hover:bg-emerald-500/20"
+                                class="group flex items-center gap-2.5 rounded-2xl bg-lime/10 px-3 py-2.5 text-left ring-1 ring-lime/30 transition hover:-translate-y-0.5 hover:bg-lime/20 hover:ring-lime active:translate-y-0"
                             >
                                 <x-headset-number :headset="$headset" />
                                 <span class="flex min-w-0 flex-col">
                                     <span class="text-sm font-semibold text-zinc-900 dark:text-white">{{ $headset->label() }}</span>
-                                    <span class="truncate text-[11px] text-zinc-500 dark:text-zinc-400">{{ $headset->modelName() }}</span>
-                                    <span class="text-xs font-medium text-emerald-700 dark:text-emerald-300">Libero · Prenota</span>
+                                    <span class="truncate text-[11px] text-zinc-500 dark:text-zinc-400">{{ str_replace('Meta ', '', $headset->modelName()) }}</span>
+                                    <span class="text-xs font-semibold text-lime">Libero · Prenota</span>
                                 </span>
                             </button>
                         @else
                             <div @class([
                                 'flex items-center gap-2.5 rounded-2xl px-3 py-2.5 ring-1',
-                                'bg-sky-500 text-white ring-sky-500' => $status === 'mine',
+                                'bg-grape text-white ring-grape' => $status === 'mine',
                                 'bg-zinc-50 text-zinc-400 ring-zinc-200 dark:bg-zinc-800/50 dark:text-zinc-500 dark:ring-white/10' => $status !== 'mine',
                             ])>
                                 <x-headset-number :headset="$headset" :class="$status !== 'mine' ? 'opacity-50' : ''" />
                                 <span class="flex min-w-0 flex-col">
                                     <span @class(['text-sm font-semibold', 'text-zinc-500 dark:text-zinc-400' => $status !== 'mine'])>{{ $headset->label() }}</span>
-                                    <span @class(['truncate text-[11px]', 'text-white/80' => $status === 'mine'])>{{ $headset->modelName() }}</span>
+                                    <span @class(['truncate text-[11px]', 'text-white/80' => $status === 'mine'])>{{ str_replace('Meta ', '', $headset->modelName()) }}</span>
                                     <span class="text-xs font-medium">
                                         {{ match ($status) {
                                             'mine' => 'Tuo',
@@ -315,7 +338,7 @@ new #[Title('Prenota un visore')] class extends Component {
 
     {{-- Le mie prenotazioni --}}
     <section class="space-y-3">
-        <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">Le tue prenotazioni</h2>
+        <h2 class="font-display text-xl font-normal tracking-tight text-white">Le tue prenotazioni</h2>
 
         <div class="divide-y divide-zinc-200 overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
             @forelse ($this->myBookings as $booking)
@@ -335,7 +358,7 @@ new #[Title('Prenota un visore')] class extends Component {
                     </div>
                     <span @class([
                         'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium',
-                        'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300' => $state === 'In programma',
+                        'bg-grape/20 text-violet-200' => $state === 'In programma',
                         'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400' => $state === 'Conclusa',
                         'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300' => $state === 'Annullata',
                     ])>{{ $state }}</span>

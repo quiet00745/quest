@@ -50,7 +50,6 @@ class DashboardTest extends TestCase
     public function test_il_prof_vede_le_cose_da_fare(): void
     {
         $prof = User::factory()->create(['role' => 'admin', 'classe' => null]);
-        User::factory()->create(['status' => 'in_attesa']);
         $headset = Headset::create(['name' => 'Quest 1']);
         $student = User::factory()->create(['classe' => '4B']);
         Loan::create([
@@ -61,7 +60,7 @@ class DashboardTest extends TestCase
         $this->actingAs($prof)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Da fare')
-            ->assertSee('Richieste di accesso')
+            ->assertDontSee('Richieste di accesso')
             ->assertSee('Prestiti da approvare');
     }
 }

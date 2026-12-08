@@ -3,11 +3,14 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\ClosureDay;
 use App\Models\Headset;
 use App\Models\Loan;
 use App\Models\SchoolBreak;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -31,16 +34,21 @@ class BookingService
     {
         // La transazione evita che due persone che cliccano nello stesso istante
         // prendano lo stesso visore: il controllo e il salvataggio avvengono insieme.
-        return DB::transaction(function () use ($user, $headset, $break, $date) {
-            $this->ensureCanBook($user, $headset, $break, $date);
+        try {
+            return DB::transaction(function () use ($user, $headset, $break, $date) {
+                $this->ensureCanBook($user, $headset, $break, $date);
 
-            return Booking::create([
-                'user_id' => $user->id,
-                'headset_id' => $headset->id,
-                'break_id' => $break->id,
-                'date' => $date->toDateString(),
-            ]);
-        });
+                return Booking::create([
+                    'user_id' => $user->id,
+                    'headset_id' => $headset->id,
+                    'break_id' => $break->id,
+                    'date' => $date->toDateString(),
+                ]);
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Due persone hanno prenotato lo stesso visore nello stesso istante: il database ne accetta una sola.
+            $this->deny("{$headset->label()} è già prenotato in questo orario. Scegli un altro visore.");
+        }
     }
 
     /**
@@ -63,6 +71,11 @@ class BookingService
         // Ogni allievo vede e prenota solo le pause della sua classe; il prof (senza classe) tutte (R29).
         if ($user->classe !== null && $break->classe !== $user->classe) {
             $this->deny('Puoi prenotare solo le pause della tua classe.');
+        }
+
+        // Funzione 17: giorno di chiusura (gita, verifica, vacanze) per tutti o per la classe della pausa.
+        if ($closure = ClosureDay::forDay($break->classe, $date)) {
+            $this->deny("Giorno di chiusura: {$closure->reason}. In questo giorno non si prenota.");
         }
 
         // La pausa deve esistere davvero in quel giorno: giorno della settimana giusto e dentro il suo trimestre.
@@ -166,8 +179,10 @@ class BookingService
     /**
      * Prenotazioni non annullate dello stesso visore, nello stesso giorno, in orari che si sovrappongono.
      * Due intervalli si sovrappongono se uno inizia prima che l'altro finisca e viceversa.
+     *
+     * @return Collection<int, Booking>
      */
-    private function overlappingBookings(Headset $headset, SchoolBreak $break, CarbonInterface $date)
+    private function overlappingBookings(Headset $headset, SchoolBreak $break, CarbonInterface $date): Collection
     {
         return $headset->bookings()
             ->notCancelled()

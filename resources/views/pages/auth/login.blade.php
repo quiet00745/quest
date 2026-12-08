@@ -12,10 +12,13 @@
             </div>
         @enderror
 
-        {{-- Accesso principale: account Google della scuola --}}
+        @php($google = \App\Http\Controllers\GoogleLoginController::enabled())
+
+        {{-- Accesso principale: account Google della scuola (solo se nel .env ci sono le chiavi di Google) --}}
+        @if ($google)
         <a
             href="{{ route('google.redirect') }}"
-            class="flex w-full items-center justify-center gap-3 rounded-full bg-zinc-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+            class="flex w-full items-center justify-center gap-3 rounded-full bg-lime px-5 py-3.5 text-base font-bold text-black shadow-[0_0_40px_-10px] shadow-lime/60 transition hover:-translate-y-0.5"
             data-test="google-login-button"
         >
             <svg class="size-5" viewBox="0 0 48 48" aria-hidden="true">
@@ -26,11 +29,19 @@
             </svg>
             Accedi con Google
         </a>
+        @endif
 
-        {{-- Accesso di riserva per gli utenti di prova (demo senza internet) --}}
-        <details class="group rounded-2xl ring-1 ring-zinc-200 dark:ring-zinc-700" @if ($errors->has('email')) open @endif>
+        {{-- Registrazione con email e password: si sceglie la classe e si entra subito --}}
+        <a href="{{ route('register') }}" wire:navigate data-test="register-button"
+            class="flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-semibold text-bone ring-2 ring-grape transition hover:bg-grape hover:text-white">
+            {{ $google ? 'Non hai Google?' : 'Prima volta?' }} <span class="font-bold">Registrati</span>
+        </a>
+
+        {{-- Accesso con email e password. Con Google attivo è un'opzione di riserva (chiusa);
+             senza Google è il modo normale di entrare, quindi resta aperto. --}}
+        <details class="group rounded-2xl ring-1 ring-zinc-200 dark:ring-zinc-700" @if (! $google || $errors->has('email')) open @endif>
             <summary class="cursor-pointer list-none px-4 py-3 text-center text-sm text-zinc-500 select-none dark:text-zinc-400">
-                Accesso con account di prova
+                {{ $google ? 'Accesso con email e password' : 'Hai già un account? Accedi' }}
             </summary>
 
             <div class="flex flex-col gap-6 px-4 pt-2 pb-4">

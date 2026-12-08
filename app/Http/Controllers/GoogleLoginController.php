@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
 use Throwable;
 
 /**
@@ -16,15 +17,34 @@ use Throwable;
  * 2. Google, dopo il login, rimanda a callback() con un codice.
  * 3. callback(): Socialite scambia il codice con i dati dell'account (nome, email, id).
  *    - Solo gli account della scuola (@donboscosandona.it) possono entrare.
- *    - Al primo accesso si crea l'utente "in attesa": il prof dovrà accettarlo
- *      (il middleware EnsureUserIsApproved gli mostra la pagina di attesa).
+ *    - Al primo accesso (utente mai registrato) si crea l'utente SENZA classe e lo si manda
+ *      a sceglierla; poi entra subito nell'app (niente approvazione del prof, decisione del 01/12).
+ *    - Chi è già registrato non sceglie di nuovo la classe: entra direttamente.
  *    - Le email in QUEST_ADMIN_EMAILS entrano subito come admin (il prof).
  */
 class GoogleLoginController extends Controller
 {
+    /**
+     * Le chiavi di Google (Client ID e Client Secret) sono dell'APP, non dei singoli utenti:
+     * si creano una volta sola su Google Cloud Console e si scrivono nel file .env (vedi README).
+     * Finché non ci sono, "Accedi con Google" non compare e si entra con email e password.
+     */
+    public static function enabled(): bool
+    {
+        return filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
+    }
+
     public function redirect(): RedirectResponse
     {
-        return Socialite::driver('google')
+        if (! self::enabled()) {
+            return redirect()->route('login')
+                ->withErrors(['google' => "L'accesso con Google non è ancora attivo: entra con email e password oppure registrati."]);
+        }
+
+        /** @var GoogleProvider $google */
+        $google = Socialite::driver('google');
+
+        return $google
             ->with(['hd' => config('quest.school_domain'), 'prompt' => 'select_account'])
             ->redirect();
     }
@@ -45,15 +65,22 @@ class GoogleLoginController extends Controller
         }
 
         $user = User::where('google_id', $googleUser->getId())->orWhere('email', $email)->first();
+        $isProf = in_array($email, config('quest.admin_emails'), true);
 
         if (! $user) {
-            $isProf = in_array($email, config('quest.admin_emails'), true);
-
-            // Nuova richiesta di accesso: classe da scegliere, stato "in attesa" (il prof entra subito).
+            // Nuovo utente: entra subito (niente approvazione del prof), deve solo scegliere la classe.
             $user = new User([
                 'role' => $isProf ? 'admin' : 'studente',
-                'status' => $isProf ? 'approvato' : 'in_attesa',
+                'status' => 'approvato',
             ]);
+        } elseif ($user->google_id === null) {
+            // Account creato prima con "Registrati" e mai collegato a Google. Google ora DIMOSTRA che l'email
+            // è di questa persona: se qualcuno si era registrato con l'email di un altro, la sua password
+            // smette di funzionare (il vero proprietario entra con Google). Il prof diventa admin solo qui.
+            $user->password = Str::random(40);
+            if ($isProf) {
+                $user->forceFill(['role' => 'admin', 'classe' => null]);
+            }
         }
 
         $user->fill([
@@ -66,6 +93,11 @@ class GoogleLoginController extends Controller
 
         Auth::login($user, remember: true);
         request()->session()->regenerate();
+
+        // Primo accesso di un allievo (nessuna classe ancora): subito alla scelta della classe.
+        if ($user->needsClasse()) {
+            return redirect()->route('access.pending');
+        }
 
         return redirect()->intended(route('bookings.index'));
     }
