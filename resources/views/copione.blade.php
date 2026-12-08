@@ -33,7 +33,7 @@
             'E Quest si installa sul telefono come una vera app. Ma da dove vengono queste funzioni? Ve lo dice Vasile.',
         ]],
         ['Vasile', '5 · Le esigenze', 45, [
-            'Non le abbiamo inventate. Abbiamo chiesto al professor Ros, alla 4B e all\'IFTS, e abbiamo aggiunto la nostra esperienza.',
+            'Non le abbiamo inventate. Abbiamo chiesto al professor Ros e abbiamo aggiunto la nostra esperienza. Non abbiamo ascoltato la 4B e l\'IFTS.',
             'Sono venute fuori diciannove esigenze, trasformate in quarantanove requisiti. Ogni requisito è collegato alla sua esigenza e alla pagina dell\'app: è tutto in ANALISI.md.',
         ]],
         ['Filippo', '6 · Perché funziona', 60, [

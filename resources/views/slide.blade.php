@@ -234,9 +234,9 @@
                 <div><p class="font-display text-[clamp(3rem,6vw,6rem)] leading-none font-black text-lime">19</p><p class="mt-2 text-[#8E8E93]">esigenze raccolte</p></div>
                 <div><p class="font-display text-[clamp(3rem,6vw,6rem)] leading-none font-black text-white">49</p><p class="mt-2 text-[#8E8E93]">requisiti, tutti nell'app</p></div>
             </div>
-            <p class="mt-8 {{ $body }}"><span class="text-white">Chi abbiamo ascoltato:</span> noi due, il prof. Andrea Ros, la classe 4B e la classe IFTS. In ANALISI.md ogni requisito è collegato alla sua esigenza.</p>
+            <p class="mt-8 {{ $body }}"><span class="text-white">Chi abbiamo ascoltato:</span> noi due e il prof. Andrea Ros. <span class="text-white">Non abbiamo ascoltato</span> la classe 4B e la classe IFTS. In ANALISI.md ogni requisito è collegato alla sua esigenza.</p>
         </div>
-        <aside class="notes"><b>Vasile · 45 s.</b> Fonti in ANALISI.md: noi due, il prof. Ros, la 4B e l'IFTS, a voce in classe.</aside>
+        <aside class="notes"><b>Vasile · 45 s.</b> Fonti in ANALISI.md: noi due e il prof. Ros. Non abbiamo ascoltato la 4B e l'IFTS.</aside>
     </section>
 
     {{-- 6 · Le regole — Filippo --}}

@@ -1564,3 +1564,9 @@ le /slide si riescono anche a mettere rappresentazioni del sito reale? per far c
 fai le ultime cose che mancano e fai commit e push, non v1.0
 
 ---
+
+## 2026-12-08 20:22 — Claude Code
+
+/slide su Le esigenze non abbiamo ascoltato la classe 4B e la classe IFTS
+
+---

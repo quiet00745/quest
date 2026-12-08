@@ -7,8 +7,8 @@
 | F1 | Vasile Negru | allievo, utilizzatore dei visori | esperienza diretta | 30/11 | esigenze raccolte |
 | F2 | Filippo Marcon | allievo, utilizzatore dei visori | esperienza diretta | 30/11 | esigenze raccolte |
 | F3 | Prof. Andrea Ros | docente, committente e responsabile dei visori | chiesto a voce in classe | 30/11 – 01/12 | esigenze confermate |
-| F4 | Classe 4B | allievi, utilizzatori dei visori | chiesto a voce in classe | 30/11 – 01/12 | esigenze confermate |
-| F5 | Classe IFTS | allievi, utilizzatori dei visori | chiesto a voce in classe | 30/11 – 01/12 | esigenze confermate |
+| F4 | Classe 4B | allievi, utilizzatori dei visori | **non ascoltata** (precisazione degli autori, 08/12) | — | nessuna esigenza raccolta |
+| F5 | Classe IFTS | allievi, utilizzatori dei visori | **non ascoltata** (precisazione degli autori, 08/12) | — | nessuna esigenza raccolta |
 
 > **Da completare a cura degli autori (segnalato l'08/12).** Nella tabella delle esigenze ogni esigenza ha come fonte
 > "F1–F5" insieme. Se lo ricordate, indicate per ciascuna la fonte che l'ha espressa (per esempio un'esigenza venuta
