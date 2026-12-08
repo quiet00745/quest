@@ -1606,3 +1606,9 @@ Sì, unisci e fai il push
 Hai ancora messo che la demo c'è e che si può provare, ma non posso farla vedere dal tablet, devi togliere quella roba. Se vuoi spiegare come funziona il sito, va bene, però non scrivere demo, proviamola. Anche dal copione, sistema.
 
 ---
+
+## 2026-12-08 22:20 — Claude Code
+
+Sì, unisci e fai il push
+
+---
