@@ -4,23 +4,34 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Fortify\Features;
 use Tests\TestCase;
 
+/**
+ * Pagina di accesso: "Accedi con Google" per gli utenti veri, "Accesso demo" con email e password
+ * solo per gli account di prova @quest.test (08/12). Niente registrazione, reset della password e 2FA.
+ */
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_screen_can_be_rendered(): void
+    private function demoUser(): User
     {
-        $response = $this->get(route('login'));
-
-        $response->assertOk();
+        return User::factory()->create(['email' => 'luca@quest.test', 'classe' => '4B']);
     }
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
+    public function test_la_pagina_di_accesso_mostra_google_e_l_accesso_demo(): void
     {
-        $user = User::factory()->create();
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Accedi con Google')
+            ->assertSee('Accesso demo')
+            ->assertDontSee('Registrati')
+            ->assertDontSee('Password dimenticata');
+    }
+
+    public function test_un_account_demo_entra_con_email_e_password(): void
+    {
+        $user = $this->demoUser();
 
         $response = $this->post(route('login.store'), [
             'email' => $user->email,
@@ -34,38 +45,37 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    public function test_users_can_not_authenticate_with_invalid_password(): void
+    public function test_un_account_demo_con_password_sbagliata_non_entra(): void
     {
-        $user = User::factory()->create();
+        $user = $this->demoUser();
 
-        $response = $this->post(route('login.store'), [
+        $this->post(route('login.store'), [
             'email' => $user->email,
             'password' => 'wrong-password',
-        ]);
-
-        $response->assertSessionHasErrorsIn('email');
+        ])->assertSessionHasErrorsIn('email');
 
         $this->assertGuest();
     }
 
-    public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge(): void
+    public function test_un_utente_vero_non_entra_con_email_e_password_ma_solo_con_google(): void
     {
-        $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+        // Anche con la password giusta, un'email della scuola non passa dall'accesso demo.
+        $user = User::factory()->create(['email' => 'mario.rossi@donboscosandona.it', 'classe' => '4B']);
 
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-        ]);
-
-        $user = User::factory()->withTwoFactor()->create();
-
-        $response = $this->post(route('login.store'), [
+        $this->post(route('login.store'), [
             'email' => $user->email,
             'password' => 'password',
-        ]);
+        ])->assertSessionHasErrors(['email' => "L'accesso demo con email e password è solo per gli account di prova. Gli allievi e il prof entrano con «Accedi con Google»."]);
 
-        $response->assertRedirect(route('two-factor.login'));
         $this->assertGuest();
+    }
+
+    public function test_registrazione_reset_password_e_due_fattori_non_esistono_piu(): void
+    {
+        $this->get('/register')->assertNotFound();
+        $this->get('/forgot-password')->assertNotFound();
+        $this->get('/two-factor-challenge')->assertNotFound();
+        $this->post('/register', ['email' => 'x@donboscosandona.it'])->assertNotFound();
     }
 
     public function test_users_can_logout(): void

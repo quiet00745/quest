@@ -11,3 +11,13 @@ parameters:
         - routes/
 
     level: 7
+
+    # I trait di validazione sono usati solo dalle pagine Livewire in resources/views (impostazioni:
+    # profilo, sicurezza, eliminazione dell'account), che PHPStan non analizza. Prima li usavano anche
+    # le azioni di registrazione e reset della password di Fortify, tolte l'08/12.
+    ignoreErrors:
+        -
+            identifier: trait.unused
+            paths:
+                - app/Concerns/PasswordValidationRules.php
+                - app/Concerns/ProfileValidationRules.php
