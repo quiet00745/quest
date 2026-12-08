@@ -1,80 +1,83 @@
 <!DOCTYPE html>
 {{--
     Copione della presentazione (mercoledì 9/12, prorogata dal 2/12): il testo da dire, diviso tra Vasile e Filippo,
-    con la slide di riferimento e i tempi. Circa 10 minuti in tutto.
+    con la slide di riferimento e i tempi. 10 minuti in tutto, demo compresa (circa 5 minuti a testa).
+    Le slide si proiettano dal tablet (/slide), la demo si fa dal PC con gli account del seeder.
     Dal vivo: http://localhost:8000/copione — PDF: stampa del browser (A4) → copione.pdf nella radice del repository.
 --}}
 @php
     $lessonsEnd = config('quest.lessons_end');
     $lessonsStart = config('quest.lessons_start');
 
-    // [chi parla, slide, tempo, paragrafi]
+    // [chi parla, slide, secondi, paragrafi]
     $parts = [
-        ['Vasile', '1 · Quest', '30 s', [
+        ['Vasile', '1 · Quest', 30, [
             'Ciao a tutti, siamo Vasile e Filippo e oggi vi presentiamo Quest.',
-            'Quest è l\'app che decide al posto vostro chi usa i visori della scuola, in modo giusto, e vi fa passare la pausa a giocare invece che a discutere.',
+            'Quest è l\'app che decide in modo giusto chi usa i visori della scuola, e vi fa passare la pausa a giocare invece che a discutere.',
         ]],
-        ['Vasile', '2 · Il problema', '1 min', [
-            'Pensate a una pausa normale. Suona la campanella, abbiamo dieci minuti e cinque visori per due classi.',
-            'Chi arriva prima prende il visore, gli altri restano a guardare. A volte il visore è scarico, a volte qualcuno se l\'è portato a casa e nessuno lo sa. E quando ci si mette d\'accordo, il trimestre dopo cambiano gli orari delle pause e si ricomincia da capo.',
-            'Anche per le app da comprare è lo stesso: si decide a voce, e chi parla più forte vince.',
+        ['Vasile', '2 · Il problema', 45, [
+            'Pensate a una pausa normale: dieci minuti, cinque visori, due classi.',
+            'Chi arriva prima prende il visore, gli altri guardano. A volte è scarico, a volte qualcuno l\'ha portato a casa e nessuno lo sa. E ogni trimestre cambiano gli orari delle pause.',
+            'Anche le app da comprare si scelgono a voce: vince chi parla più forte.',
         ]],
-        ['Vasile', '3 · La soluzione', '1 min', [
-            'Con Quest tutto questo si fa in tre tocchi, dal telefono.',
-            'Uno: entri. Ti registri con l\'email della scuola, scegli la tua classe e sei subito dentro, senza aspettare nessuno.',
-            'Due: scegli. Il giorno, la pausa e il visore libero. Quello che è già occupato lo vedi subito.',
-            'Tre: giochi. Prendi il visore con il tuo numero, e alla pausa dopo tocca a un altro.',
+        ['Vasile', '3 · La soluzione', 45, [
+            'Con Quest basta il telefono, in tre passi.',
+            'Uno: entri. Con l\'account Google della scuola, oppure ti registri con l\'email della scuola e apri il link di conferma. Scegli la classe e sei dentro, senza aspettare il prof.',
+            'Due: scegli il giorno, la pausa e un visore libero. Tre: giochi. Alla pausa dopo tocca a un altro.',
+            'Filippo vi racconta cosa c\'è in più.',
         ]],
-        ['Vasile', '4 · Perché Quest', '1 min 30 s', [
-            'Ma Quest non si ferma alle prenotazioni.',
-            "Il visore lo puoi portare a casa per una sera: lo ritiri alle {$lessonsEnd} e lo riporti la mattina dopo alle {$lessonsStart}. Se non lo riporti, l'app ti blocca da sola.",
-            'In aula basta aprire la pagina Adesso sul proiettore: si vedono in 3D i visori liberi e quelli occupati, senza nomi, e si aggiorna da sola.',
-            'Le app da comprare le sceglie la classe: le proponete, le votate, e il prof compra quelle più votate.',
-            'Se un visore ha un problema lo segnalate con un tocco, e dopo ogni uso l\'app ricorda di caricarlo e pulirlo. Così il visore che trovate è sempre pronto.',
-            'E Quest si installa sul telefono come una vera app, con la sua icona.',
+        ['Filippo', '4 · Perché Quest', 60, [
+            'Quest non si ferma alle prenotazioni.',
+            "Il visore lo puoi portare a casa una sera a settimana, con l'ok del prof: lo ritiri alle {$lessonsEnd} e lo riporti all'inizio delle lezioni del giorno di scuola successivo della tua classe, alle {$lessonsStart}. Se non lo riporti, l'app ti blocca da sola.",
+            'In aula la pagina Adesso mostra sul proiettore i visori liberi, senza nomi. Le app da comprare le propone e le vota la classe. Un problema su un visore si segnala con un tocco.',
+            'E Quest si installa sul telefono come una vera app. Ma da dove vengono queste funzioni? Ve lo dice Vasile.',
         ]],
-        ['Vasile', '5 · Le esigenze', '1 min', [
-            'Non abbiamo inventato queste funzioni: siamo partiti da chi i visori li usa e li gestisce. Abbiamo chiesto in classe al professor Ros, ai compagni della 4B e a quelli dell\'IFTS, e abbiamo aggiunto la nostra esperienza.',
-            'Abbiamo raccolto diciannove esigenze e le abbiamo trasformate in quarantanove requisiti. Ogni requisito è collegato alla sua esigenza e alla pagina dell\'app dove si trova: è tutto scritto nel file ANALISI.md.',
-            'Adesso Filippo vi fa vedere perché funziona davvero.',
+        ['Vasile', '5 · Le esigenze', 45, [
+            'Non le abbiamo inventate. Abbiamo chiesto al professor Ros, alla 4B e all\'IFTS, e abbiamo aggiunto la nostra esperienza.',
+            'Sono venute fuori diciannove esigenze, trasformate in quarantanove requisiti. Ogni requisito è collegato alla sua esigenza e alla pagina dell\'app: è tutto in ANALISI.md.',
         ]],
-        ['Filippo', '6 · Perché funziona', '1 min 30 s', [
-            'Grazie Vasile. Il segreto di Quest è semplice: le regole non le controlla una persona, le controlla l\'app.',
-            'Ogni classe vede solo i suoi giorni di scuola: l\'IFTS dal lunedì al mercoledì, la 4B il giovedì e il venerdì.',
-            'Puoi avere una sola prenotazione attiva alla volta, e dopo aver giocato salti un turno. Così tocca davvero a tutti, non sempre agli stessi.',
-            'Si prenota e si annulla fino a trenta minuti prima, così chi gestisce sa chi arriva. Se c\'è una gita o una vacanza, il prof chiude il giorno e nessuno può prenotare.',
-            'E ogni regola l\'abbiamo provata con più di cento test automatici, anche nei casi più strani.',
+        ['Filippo', '6 · Perché funziona', 60, [
+            'Il segreto è semplice: le regole le controlla l\'app, non una persona.',
+            'Ogni classe vede solo i suoi giorni di scuola. Si prenota nei prossimi sei giorni di scuola, una prenotazione alla volta, e dopo aver giocato si salta un turno: così tocca a tutti.',
+            'Si prenota e si annulla fino a trenta minuti prima. Se c\'è una gita, il prof chiude il giorno.',
+            'Ogni regola è provata da più di centocinquanta test automatici. Ma è meglio vederla.',
         ]],
-        ['Filippo', '7 · Demo', '3 min', [
-            'Ma è meglio vederla. Proviamola.',
-            '[Filippo usa l\'app, Vasile racconta cosa succede.]',
-            'Un compagno nuovo si registra, sceglie la classe ed è subito dentro. Dalla dashboard prenota al volo il visore numero uno.',
-            'Ora prova a prenotarne un secondo: l\'app glielo impedisce e gli spiega perché.',
-            'Il prof segna un visore come guasto: chi l\'aveva prenotato vede subito l\'avviso.',
-            'E sul proiettore la pagina Adesso si è già aggiornata da sola.',
+        ['Vasile', '7 · Demo: l\'allievo', 90, [
+            '[Filippo è alla tastiera sul PC, Vasile racconta. Prima di iniziare: php artisan migrate:fresh --seed. Password degli account di prova: password.]',
+            'Questa è la home: scorrendo, il visore 3D gira e si sposta con la pagina.',
+            'Entriamo come Luca, della 4B. In dashboard vede già la sua prossima prenotazione, con il conto alla rovescia.',
+            'In Prenota vede per ogni pausa i visori liberi, il suo e quelli occupati, che non si possono toccare. Se prova a prendere un altro visore libero, l\'app lo ferma: ha già una prenotazione attiva. Allora annulla la sua e prenota un altro visore libero, con un tocco e una conferma.',
+            'In Proposte, Luca suggerisce un\'app da comprare e vota quella di un compagno. Un voto a testa.',
         ]],
-        ['Filippo', '8 · Per il prof', '1 min', [
-            'Quest semplifica la vita anche al prof.',
-            'Gli orari delle pause si cambiano a ogni trimestre su un calendario, con un tocco. Il prof può nominare degli aiutanti e scegliere cosa possono fare.',
-            'Approva i prestiti, vede chi è in ritardo, pubblica un avviso per tutti, e nelle statistiche trova i visori e gli orari più usati, da esportare in Excel o in PDF per la scuola.',
+        ['Filippo', '7 · Demo: il prof', 90, [
+            '[Esce Luca, entra prof@quest.test.]',
+            'Ora sono il prof. In Proposte cambio lo stato della proposta di Luca: approvata.',
+            'In Visori segno il visore 2 come non disponibile: non si può più prenotare, e Giulia, che l\'aveva prenotato, trova l\'avviso.',
+            'E nella pagina Prenotazioni vedo le prenotazioni di tutti: ne annullo una, e l\'allievo vede chi l\'ha annullata.',
         ]],
-        ['Vasile', '9 · Come l\'abbiamo costruita', '30 s', [
+        ['Filippo', '8 · Per il prof', 45, [
+            'Quindi Quest semplifica la vita anche al prof.',
+            'Cambia gli orari delle pause a ogni trimestre, conferma o corregge la classe degli allievi, nomina degli aiutanti. Approva i prestiti, e nelle statistiche vede i visori e gli orari più usati, da esportare per la scuola.',
+        ]],
+        ['Vasile', '9 · Come l\'abbiamo costruita', 30, [
             'L\'abbiamo costruita con Laravel, Livewire e Tailwind, lavorando con Claude Code.',
-            'Le decisioni le abbiamo prese noi: Claude ci proponeva le opzioni, noi sceglievamo e poi controllavamo il risultato nel browser e con i test. Ogni prompt è registrato in prompt.md.',
+            'Le decisioni le abbiamo prese noi: Claude proponeva, noi sceglievamo e controllavamo nel browser e con i test. Ogni prompt è in prompt.md.',
         ]],
-        ['Filippo', '9 · Come l\'abbiamo costruita', '30 s', [
-            'Su GitHub abbiamo usato un branch per ogni funzione e un commit per ogni passo che funzionava: più di centoquaranta commit.',
-            'Il repository è condiviso con il prof, e i file riservati come il .env non sono mai stati caricati.',
+        ['Filippo', '9 · Come l\'abbiamo costruita', 30, [
+            'Su GitHub: un branch per ogni funzione, un commit per ogni passo, più di centosettanta commit.',
+            'Il repository è condiviso con il prof, e il .env non è mai stato caricato.',
         ]],
-        ['Vasile', '10 · Chiusura', '15 s', [
+        ['Vasile', '10 · Chiusura', 15, [
             'Quindi: meno attese, nessuna discussione e visori sempre pronti.',
         ]],
-        ['Filippo', '10 · Chiusura', '15 s', [
+        ['Filippo', '10 · Chiusura', 15, [
             'La pausa merita di più. Merita Quest. Grazie! Avete domande?',
         ]],
     ];
 
     $count = fn (string $who) => collect($parts)->where(0, $who)->sum(fn ($p) => str_word_count(implode(' ', $p[3])));
+    $seconds = fn (?string $who = null) => collect($parts)->when($who, fn ($c) => $c->where(0, $who))->sum(2);
+    $duration = fn (int $s) => trim(($s >= 60 ? intdiv($s, 60).' min ' : '').($s % 60 ? ($s % 60).' s' : ''));
 @endphp
 <html lang="it">
 <head>
@@ -96,16 +99,16 @@
     <header class="border-b-4 border-black pb-6">
         <p class="font-marker text-xl text-grape">Il copione</p>
         <h1 class="font-display text-5xl leading-none font-black uppercase">Quest</h1>
-        <p class="mt-3 text-zinc-600">Presentazione di mercoledì 9 dicembre · circa 10 minuti · Vasile Negru e Filippo Marcon</p>
+        <p class="mt-3 text-zinc-600">Presentazione di mercoledì 9 dicembre · {{ $duration($seconds()) }} demo compresa · Vasile Negru e Filippo Marcon</p>
         <div class="mt-5 flex flex-wrap gap-3 text-sm">
             <span class="inline-flex items-center gap-2 rounded-full bg-[#d4ff3a] px-3 py-1 font-semibold text-black">
-                <span class="size-2 rounded-full bg-black"></span> Vasile · slide 1–5, 9, 10 · circa {{ $count('Vasile') }} parole
+                <span class="size-2 rounded-full bg-black"></span> Vasile · slide 1–3, 5, 7, 9, 10 · {{ $duration($seconds('Vasile')) }} · circa {{ $count('Vasile') }} parole
             </span>
             <span class="inline-flex items-center gap-2 rounded-full bg-grape px-3 py-1 font-semibold text-white">
-                <span class="size-2 rounded-full bg-white"></span> Filippo · slide 6–8, 9, 10 · circa {{ $count('Filippo') }} parole
+                <span class="size-2 rounded-full bg-white"></span> Filippo · slide 4, 6–10 · {{ $duration($seconds('Filippo')) }} · circa {{ $count('Filippo') }} parole
             </span>
         </div>
-        <p class="mt-4 text-sm text-zinc-500">Consigli: non leggete parola per parola, usatelo per ripassare. Guardate la classe, non le slide. Nella demo Filippo usa l'app e Vasile racconta. Alle domande rispondete tutti e due.</p>
+        <p class="mt-4 text-sm text-zinc-500">Consigli: non leggete parola per parola, usatelo per ripassare. Guardate la classe, non le slide. Le slide vanno dal tablet, la demo dal PC: Filippo è alla tastiera, Vasile racconta la parte dell'allievo e Filippo quella del prof. Alle domande rispondete tutti e due.</p>
     </header>
 
     <div class="mt-8 space-y-5">
@@ -118,7 +121,7 @@
             ])>
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                     <p class="font-display text-lg font-black uppercase">{{ $who }}</p>
-                    <p class="text-sm font-semibold text-zinc-600">Slide {{ $slide }} · {{ $time }}</p>
+                    <p class="text-sm font-semibold text-zinc-600">Slide {{ $slide }} · {{ $duration($time) }}</p>
                 </div>
                 <div class="mt-2 space-y-2 text-[1.05rem] leading-relaxed">
                     @foreach ($paragraphs as $p)
@@ -135,6 +138,8 @@
             <li><b>Perché SQLite?</b> È un solo file, non serve un server: l'app si installa su un altro PC in pochi minuti.</li>
             <li><b>Dove sono le regole delle prenotazioni?</b> In app/Services/BookingService.php: ogni regola è un controllo con il suo messaggio in italiano.</li>
             <li><b>Come si blocca chi non riporta il visore?</b> Ogni 5 minuti il comando quest:check-loans segna i prestiti scaduti come in ritardo e blocca l'allievo; solo il prof lo sblocca.</li>
+            <li><b>E se mi registro con email e password?</b> Si entra dopo aver aperto il link di conferma. Senza server di posta il link si trova in storage/logs/laravel.log.</li>
+            <li><b>Cosa vede un subadmin?</b> Solo le pagine dei permessi scelti dal prof: per esempio sara@quest.test gestisce visori, prestiti e utenti.</li>
             <li><b>Cos'è un middleware?</b> Un controllo che parte prima di aprire una pagina: il nostro manda a scegliere la classe chi non l'ha ancora scelta.</li>
             <li><b>Perché un branch per funzione?</b> Ogni funzione si prova da sola e si unisce a main solo quando i test passano.</li>
             <li><b>Che permessi avete dato su GitHub?</b> Rispondete voi: chi ha accesso al repository e perché.</li>
