@@ -3,11 +3,14 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 /**
- * Registrazione con email della scuola e classe: l'account resta in attesa del prof.
+ * Registrazione con email della scuola e classe: niente approvazione del prof,
+ * ma prima di entrare si conferma l'email con il link ricevuto.
  */
 class RegistrationTest extends TestCase
 {
@@ -35,8 +38,10 @@ class RegistrationTest extends TestCase
             ->assertSee('value="IFTS"', false);
     }
 
-    public function test_chi_si_registra_entra_subito_con_la_sua_classe(): void
+    public function test_chi_si_registra_conferma_l_email_e_poi_entra_con_la_sua_classe(): void
     {
+        Notification::fake();
+
         $this->post(route('register.store'), $this->form());
 
         $user = User::where('email', 'mario.rossi@donboscosandona.it')->first();
@@ -45,8 +50,15 @@ class RegistrationTest extends TestCase
         $this->assertSame('studente', $user->role);
         $this->assertSame('approvato', $user->status);
 
-        // Niente approvazione del prof: può prenotare subito.
+        // L'email non è verificata da sola: arriva il link di conferma e intanto l'app rimanda alla verifica.
+        $this->assertFalse($user->hasVerifiedEmail());
+        Notification::assertSentTo($user, VerifyEmail::class);
         $this->assertAuthenticated();
+        $this->get(route('bookings.index'))->assertRedirect(route('verification.notice'));
+
+        // Dopo aver aperto il link (email verificata) può prenotare: niente approvazione del prof.
+        $user->markEmailAsVerified();
+        $this->actingAs($user->fresh());   // nei test l'utente autenticato resta in memoria: si ricarica
         $this->get(route('bookings.index'))->assertOk();
         $this->get(route('dashboard'))->assertOk();
     }

@@ -29,7 +29,8 @@ class BookingSeeder extends Seeder
         // Future: visori già occupati alla 2ª pausa del prossimo giorno di scuola.
         $this->book($u('luca'), $q(1), $next4B, '4B', 2);
         $this->book($u('giulia'), $q(2), $next4B, '4B', 2);
-        $this->book($u('andrea'), $q(3), $nextIfts, 'IFTS', 2);
+        // Visore n° 4: il n° 3 è a casa di Davide (prestito in ritardo, vedi LoanSeeder) e risulterebbe occupato.
+        $this->book($u('andrea'), $q(4), $nextIfts, 'IFTS', 2);
 
         // Passata: resta nello storico.
         $this->book($u('elena'), $q(1), $past4B, '4B', 1);

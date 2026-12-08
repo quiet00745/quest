@@ -19,12 +19,13 @@ Route::middleware('guest')->group(function () {
     Route::get('auth/google/callback', [GoogleLoginController::class, 'callback'])->name('google.callback');
 });
 
-// Pagina "Richiesta di accesso" per chi non è ancora stato accettato dal prof.
+// Primo accesso con Google: pagina per scegliere la classe (l'URL "richiesta-accesso" è rimasto dal vecchio flusso).
 Route::middleware('auth')->group(function () {
     Route::livewire('richiesta-accesso', 'pages::access.pending')->name('access.pending');
 });
 
-// Tutta l'app: solo per chi ha fatto il login ED è stato accettato dal prof ("approved").
+// Tutta l'app: solo per chi ha fatto il login, ha confermato l'email ("verified") e ha scelto la classe ("approved").
+// Dal 01/12 non c'è più l'approvazione del prof: il middleware "approved" controlla solo la classe.
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     // Dopo il login Fortify manda a /dashboard: il riassunto di prenotazione, visori, prestito e proposte.
     Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');
@@ -53,15 +54,17 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     // Avvisi a tutti e giorni di chiusura (funzioni 16 e 17): chi gestisce gli orari.
     Route::livewire('admin/avvisi', 'pages::admin.notices')->middleware('can:gestire_orari')->name('admin.notices');
 
-    // Statistiche ed esportazione (funzioni 15 e 18): chi può vedere le prenotazioni di tutti.
+    // Prenotazioni di tutti (vedere e annullare), statistiche ed esportazione (funzioni 15 e 18):
+    // chi ha il permesso "gestire_prenotazioni".
     Route::middleware('can:gestire_prenotazioni')->prefix('admin')->name('admin.')->group(function () {
+        Route::livewire('prenotazioni', 'pages::admin.bookings')->name('bookings');
         Route::livewire('statistiche', 'pages::admin.stats')->name('stats');
         Route::get('esporta/prenotazioni.csv', [ExportController::class, 'bookingsCsv'])->name('export.bookings');
         Route::get('esporta/prestiti.csv', [ExportController::class, 'loansCsv'])->name('export.loans');
         Route::get('esporta/stampa', [ExportController::class, 'print'])->name('export.print');
     });
 
-    // Segnala un problema su un visore: tutti gli utenti accettati.
+    // Segnala un problema su un visore: tutti gli utenti.
     Route::livewire('segnala', 'pages::reports.create')->name('reports.create');
 
     // Proposte di nuove app: tutti propongono e votano; lo stato lo cambia chi ha "gestire_proposte".

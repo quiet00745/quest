@@ -166,6 +166,7 @@ class LoanService
         foreach ($overdue as $loan) {
             $loan->update(['status' => 'in_ritardo']);
             $loan->user->update(['blocked_at' => $loan->user->blocked_at ?? now()]);
+            app(BookingService::class)->cancelFutureBookingsOf($loan->user, 'Account bloccato: visore in prestito non riportato');
         }
 
         return $overdue->count();

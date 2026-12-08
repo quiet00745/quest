@@ -161,7 +161,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),  // riattivata il 01/12: registrazione con email della scuola e classe, poi il prof accetta
+        Features::registration(),  // riattivata il 01/12: email della scuola e classe; si entra dopo aver confermato l'email (08/12)
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

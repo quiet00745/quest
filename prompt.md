@@ -1,5 +1,12 @@
 # Registro dei prompt
 
+> **Nota sugli orari (aggiunta l'08/12 durante la preparazione alla consegna).**
+> Le voci del **30/11 dalle "19:07" alle "22:06"** e dell'**08/12 dalle "13:58" alle "14:28"** sono state
+> registrate da Claude Code su un PC Windows con il comando `TZ=Europe/Rome date`, che su quella shell
+> restituiva l'ora UTC: l'ora italiana reale è **un'ora dopo** quella scritta (es. "19:07" → 20:07).
+> Gli orari non sono stati modificati, come prevede la regola del registro; il testo dei prompt è invariato.
+> Dalle voci successive l'ora è quella locale del PC (Europe/Rome), verificata.
+
 ## 2026-11-30 10:46 — Claude Code
 
 Sei l'assistente di sviluppo della nostra coppia, [Vasile] e [Filippo], allievi del corso 9dreams. Ti spieghiamo tutto il progetto, come verrà consegnato e come sarà valutato, così ci aiuti a ottenere il massimo. Leggi tutto prima di agire.
@@ -518,6 +525,9 @@ Quando faccio modifica trimestre orari non mi fa modificare l'orario settimanale
 ## 2026-11-30 22:06 — Claude Code
 
 devo spegnere il computer, salvati i tuoi progressi fin'ora cosi domani nel computer della scuola ripartiamo da qua
+
+---
+
 ## 2026-12-01 09:27 — Claude Code
 
 riprendiamo da dove ci siamo fermati ieri
@@ -1049,5 +1059,408 @@ Perfetto continua quello allora e poi ti do un audit
 ## 2026-12-08 14:28 — Claude Code
 
 Si, unisci e fai il push
+
+---
+
+## 2026-12-08 15:39 — Claude Code (prompt dell'audit: inviato prima del report, registrato alle 15:39 perché durante l'audit era vietato modificare file)
+
+# Audit completo del progetto Quest – Preparazione consegna v1.0
+
+Devi effettuare un controllo completo e approfondito dell'intero repository del progetto Quest, verificando che sia tutto pronto per la presentazione e la valutazione di domani.
+
+Il riferimento obbligatorio è l'elenco di requisiti comunicato dal professore, riportato qui sotto.
+
+## REGOLE IMPORTANTI
+- Analizza l'intero repository, non soltanto i file principali.
+- Non dare per scontato che una funzionalità esista solo perché è menzionata nel README o nelle slide: verifica che funzioni realmente nel codice.
+- Non modificare, eliminare o creare file durante la prima fase di analisi.
+- Non eseguire operazioni Git distruttive.
+- Non fare commit, merge o push senza autorizzazione.
+- Distingui chiaramente ciò che è presente, ciò che è incompleto e ciò che manca.
+- Quando segnali un problema, indica il file e, se possibile, la riga interessata.
+
+## 1. CONTROLLO GIT E BRANCH
+
+Verifica:
+- Qual è il branch attuale.
+- Se tutto il lavoro degli altri branch è stato integrato in `main`.
+- Se esistono branch con commit non ancora integrati.
+- Se il branch `main` contiene l'ultima versione funzionante del progetto.
+- Se esiste già il tag `v1.0`.
+- Se il tag punta esattamente all'ultimo commit di `main`.
+- Se il tag è stato effettivamente pubblicato su GitHub.
+- Se esistono modifiche locali non committate.
+
+Non effettuare merge, tag o push: limitati a verificare e indicare le operazioni necessarie.
+
+## 2. CONTROLLO DEI FILE OBBLIGATORI
+
+Verifica la presenza e la completezza di tutti questi file:
+
+**ANALISI.md**
+- Sono indicate le persone intervistate o consultate?
+- Sono descritte le esigenze emerse?
+- Sono presenti i requisiti ricavati dalle esigenze?
+- L'analisi è coerente con le funzionalità effettivamente sviluppate?
+
+**prompt.md**
+- Contiene tutti i prompt utilizzati durante lo sviluppo?
+- Sono riportati parola per parola?
+- Sono nell'ordine corretto?
+- Ci sono prompt mancanti o contenuti segnaposto?
+
+Non inventare prompt mancanti e non ricostruirli spacciandoli per originali.
+
+**CLAUDE.md**
+- È aggiornato?
+- Descrive correttamente architettura, tecnologie, struttura e convenzioni del progetto?
+- Contiene istruzioni obsolete o informazioni non più valide?
+
+**README.md**
+- Spiega come installare il progetto?
+- Indica i prerequisiti?
+- Spiega come configurare eventuali variabili d'ambiente?
+- Spiega come avviare il progetto?
+- Descrive le funzionalità principali?
+- Le istruzioni sono realmente eseguibili?
+
+**Seeder**
+- Sono presenti tutti i seeder necessari?
+- Contengono dati realistici e sufficienti per una demo?
+- Possono essere eseguiti senza errori?
+- Creano dati coerenti tra loro?
+- Permettono di mostrare immediatamente le funzionalità principali?
+
+**slide.pdf**
+- Esiste?
+- È leggibile e completo?
+- Descrive il progetto correttamente?
+- È coerente con l'applicazione attuale?
+- È adatto a una presentazione di circa 10 minuti?
+
+## 3. CONTROLLO FUNZIONALITÀ DI QUEST
+
+Il professore ha specificato due funzionalità fondamentali. Devono essere entrambe realmente presenti e funzionanti.
+
+**A. Prenotazione dei visori**
+- È possibile visualizzare i visori disponibili?
+- È possibile consultarne le informazioni?
+- È possibile prenotare un visore?
+- Vengono controllate disponibilità e sovrapposizioni?
+- È possibile visualizzare le prenotazioni?
+- Sono gestiti eventuali annullamenti e conflitti?
+- I dati vengono salvati correttamente?
+
+**B. Proposta di nuove applicazioni da acquistare**
+- È possibile proporre una nuova applicazione?
+- È presente un modulo con le informazioni necessarie?
+- Le proposte vengono salvate nel database?
+- È possibile visualizzare le proposte?
+- È presente una gestione dello stato della proposta, ad esempio in attesa, approvata o rifiutata, se prevista dal progetto?
+- È possibile distinguere gli utenti e i relativi permessi?
+
+Verifica anche autenticazione, autorizzazioni, validazioni, gestione degli errori e sicurezza.
+
+Non limitarti a cercare nomi di funzioni: ricostruisci i flussi completi dal frontend al backend e al database.
+
+## 4. TEST TECNICI
+
+Esegui, dove possibile e senza compromettere l'ambiente:
+- Test automatici.
+- Controlli statici.
+- Verifica delle dipendenze.
+- Controllo delle rotte.
+- Controllo degli errori evidenti.
+- Verifica delle migrazioni e dei seeder.
+- Verifica del collegamento al database.
+- Build del progetto.
+
+Se qualcosa non può essere testato, spiega esattamente perché.
+
+## 5. PREPARAZIONE DEMO
+
+Verifica che il progetto sia pronto per essere mostrato dal PC durante la presentazione.
+
+Controlla:
+- Che l'applicazione possa essere avviata senza problemi.
+- Che le credenziali e gli eventuali account demo siano disponibili.
+- Che esistano dati di prova sufficienti.
+- Che si possano mostrare rapidamente entrambe le funzionalità obbligatorie.
+- Che non ci siano schermate vuote o sezioni incomplete che compromettano la demo.
+- Che il database sia in uno stato coerente.
+
+Proponi anche un percorso dimostrativo semplice e ordinato di circa 3-4 minuti.
+
+## 6. PREPARAZIONE ALLE DOMANDE DEL PROFESSORE
+
+Analizza il progetto e prepara un elenco di possibili domande tecniche riguardanti:
+- Architettura.
+- Database e relazioni.
+- Autenticazione e autorizzazioni.
+- Repository e permessi GitHub.
+- Branch e merge.
+- Commit e motivazioni delle modifiche.
+- Seeder e migrazioni.
+- Funzionamento delle due funzionalità principali.
+- Scelte tecnologiche.
+- Utilizzo di Claude Code e intelligenza artificiale.
+
+Per ogni domanda proponi una risposta corretta basata esclusivamente sul codice e sulla documentazione effettiva del progetto.
+
+Distingui inoltre le funzionalità e le decisioni che risultano chiaramente implementate da quelle per cui non è possibile stabilire se l'idea sia stata proposta da noi o dall'AI.
+
+## 7. REPORT FINALE
+
+Al termine dell'analisi restituisci un report strutturato con:
+
+1. **Stato generale del progetto:** pronto / pronto con riserve / non pronto.
+2. **Checklist completa:** ogni requisito con stato OK, PARZIALE o MANCANTE.
+3. **Problemi critici:** tutto ciò che potrebbe compromettere la valutazione.
+4. **Problemi secondari:** miglioramenti consigliati.
+5. **Stato Git:** branch, commit, tag e operazioni mancanti.
+6. **File obbligatori:** verifica individuale.
+7. **Funzionalità:** verifica approfondita delle prenotazioni e delle proposte di acquisto.
+8. **Demo:** percorso consigliato.
+9. **Domande del professore:** domande e risposte tecniche.
+10. **Piano d'azione:** elenco delle operazioni da fare, in ordine di priorità, per arrivare pronti alla consegna.
+
+Per ogni problema indica una possibile soluzione concreta.
+
+**IMPORTANTE: per questa prima fase devi esclusivamente analizzare e riferire. Non correggere autonomamente il progetto. Aspetta la mia autorizzazione prima di procedere con qualsiasi modifica.**
+
+---
+
+## 2026-12-08 15:39 — Claude Code
+
+# Quest – Correzione completa e preparazione alla consegna
+
+Hai già effettuato un audit completo del progetto Quest e hai prodotto un report dettagliato. Ora devi procedere con la risoluzione dei problemi individuati, portando il progetto a uno stato completo, coerente e pronto per la presentazione e la valutazione del professore.
+
+Usa il report del precedente audit come riferimento principale. Non ripartire da zero e non ignorare i problemi già individuati.
+
+## REGOLE FONDAMENTALI
+
+- Puoi modificare, creare e aggiornare i file necessari.
+- Puoi eseguire test, build, controlli e comandi Git necessari.
+- Non eliminare funzionalità già funzionanti.
+- Non introdurre regressioni.
+- Non inventare interviste, requisiti, prompt originali o decisioni prese dagli autori.
+- Mantieni lo stile grafico attuale dell'applicazione.
+- Mantieni la documentazione in italiano.
+- Ogni modifica significativa deve essere verificata.
+- Aggiorna la documentazione quando cambia il comportamento dell'applicazione.
+- Non creare, modificare o pubblicare il tag `v1.0`.
+- Non eseguire operazioni relative alla pubblicazione del tag `v1.0`: questa decisione verrà presa separatamente.
+
+## 1. README E CONFIGURAZIONE PHP
+
+Correggi il problema individuato nell'audit:
+
+- Aggiorna il requisito PHP nel README.md: deve essere almeno PHP 8.4.1.
+- Aggiorna il vincolo PHP in composer.json a `^8.4`, se compatibile con le dipendenze.
+- Verifica che le istruzioni di installazione siano corrette.
+- Controlla tutte le variabili necessarie nel `.env.example`.
+- Correggi le istruzioni relative al login.
+- Rimuovi riferimenti ad account di prova o funzionalità che non esistono.
+- Spiega correttamente il comportamento del login Google quando mancano le chiavi di configurazione.
+- Verifica che un nuovo sviluppatore possa installare e avviare il progetto seguendo esclusivamente il README.
+
+## 2. SEEDER E DATI DEMO
+
+Correggi i problemi dei dati di prova.
+
+In particolare:
+
+- Risolvi il conflitto del visore n. 3 tra la prenotazione di Andrea e il prestito di Davide.
+- Assegna ad Andrea il visore n. 4, come indicato nell'audit.
+- Utilizza `LoanService::dueAt` per calcolare le scadenze dei prestiti, evitando logiche duplicate.
+- Verifica che i prestiti non risultino erroneamente in ritardo.
+- Mantieni date dinamiche rispetto al giorno di esecuzione dei seeder.
+- Aggiungi, se coerente con le funzionalità già esistenti, dati di esempio per:
+  - Segnalazioni.
+  - Avvisi.
+  - Chiusure.
+
+La demo deve mostrare immediatamente le funzionalità principali senza richiedere inserimenti manuali preliminari.
+
+Esegui `migrate:fresh --seed` e verifica che non ci siano errori o dati incoerenti.
+
+## 3. REQUISITI R3 E ANNULLAMENTO PRENOTAZIONI
+
+L'audit ha individuato due discrepanze tra requisiti e implementazione.
+
+**R3 – Conferma o correzione della classe da parte del professore**
+
+Verifica il requisito originale e il comportamento attuale.
+
+Implementa la funzionalità se è coerente con il progetto e con i permessi esistenti. Se richiede decisioni non documentate o non è possibile stabilirne il comportamento corretto, non inventarlo: segnala il problema.
+
+**Annullamento delle prenotazioni altrui**
+
+Il permesso `gestire_prenotazioni` dichiara che l'utente autorizzato può vedere e annullare le prenotazioni di tutti, ma manca il pulsante nell'interfaccia.
+
+Completa la funzionalità:
+- Mostra le prenotazioni degli altri utenti a chi possiede il permesso.
+- Aggiungi un'azione per annullarle.
+- Mantieni i controlli di autorizzazione lato server.
+- Conserva lo storico delle prenotazioni annullate.
+- Mostra un messaggio di conferma e gestisci gli errori.
+
+Non permettere queste operazioni agli utenti non autorizzati.
+
+## 4. SICUREZZA E ROBUSTEZZA
+
+Sistema i problemi evidenziati nell'audit.
+
+**Registrazione**
+- Correggi il problema della verifica email.
+- Non contrassegnare automaticamente come verificata un'email senza averla verificata.
+- Mantieni un flusso di registrazione utilizzabile e coerente con il progetto.
+
+**Prenotazioni**
+- Proteggi le proprietà `classe` e `date` in Livewire utilizzando gli strumenti appropriati, ad esempio `#[Locked]` dove necessario.
+- Valida sempre lato server le date ricevute.
+- Impedisci prenotazioni fuori dal trimestre consentito e fuori dai sei giorni previsti.
+- Evita errori 500 in caso di input non valido.
+- Gestisci correttamente prenotazioni simultanee su SQLite.
+- Valuta `busy_timeout` e modalità `IMMEDIATE` per ridurre gli errori `database is locked`.
+
+**Casi limite**
+- Verifica il comportamento degli utenti bloccati che hanno già prenotazioni.
+- Verifica cosa succede quando vengono modificati gli orari delle pause e ci sono prenotazioni già esistenti.
+- Mantieni la coerenza dei dati.
+
+## 5. ANALISI.md
+
+Aggiorna il documento senza inventare informazioni.
+
+Controlla in particolare:
+
+- R2.
+- R17.
+- R33.
+- Coerenza tra requisiti e funzionalità attuali.
+- Collegamento tra esigenze e requisiti.
+- Coerenza con le schermate e il comportamento dell'applicazione.
+
+Le fonti F1–F5 devono essere dettagliate esclusivamente sulla base delle informazioni effettivamente disponibili.
+
+Se mancano i nomi o le informazioni delle persone intervistate, lascia una segnalazione esplicita per gli autori, senza inventare nulla.
+
+## 6. CLAUDE.md
+
+Aggiorna la documentazione tecnica:
+
+- Tabella completa delle tabelle del database.
+- Aggiungi le tabelle mancanti individuate nell'audit:
+  `number`, `cancel_reason`, `headset_reports`, `announcements`, `closures`.
+- Aggiorna il numero dei test a 147, o al numero effettivo dopo le nuove modifiche.
+- Documenta PHP 8.4.1 o superiore.
+- Documenta la GitHub Actions CI.
+- Rimuovi informazioni obsolete.
+- Mantieni le decisioni già indicate come prese dagli autori.
+
+## 7. TESTI E INTERFACCIA
+
+Cerca i riferimenti rimasti al vecchio flusso di approvazione.
+
+In particolare:
+- Etichetta del permesso `gestire_utenti`.
+- Commenti in `routes/web.php`.
+- Commenti in `config/fortify.php`.
+- Altri testi che non corrispondono più al comportamento attuale.
+
+Correggi solo ciò che è effettivamente obsoleto.
+
+Verifica che i testi mostrati nell'interfaccia siano chiari, coerenti e in italiano.
+
+## 8. DIPENDENZE E REPOSITORY
+
+- Risolvi la vulnerabilità segnalata da `composer audit` relativa a `web-auth/webauthn`, mantenendo la compatibilità.
+- Verifica le altre dipendenze.
+- Controlla la PR di Dependabot e lo stato dell'aggiornamento di `setup-node`.
+- Se l'aggiornamento è sicuro, integralo nel flusso Git appropriato.
+- Verifica il remote Git, considerando che il repository è stato rinominato in `quiet00745/quest`.
+- Correggi il remote locale se necessario.
+- Valuta la presenza di `rename_livewire_files.php` nella radice e rimuovilo soltanto se è effettivamente un residuo inutilizzato dello starter kit.
+
+## 9. SLIDE.PDF E PRESENTAZIONE
+
+Aggiorna le slide esistenti mantenendo il loro stile grafico.
+
+Correggi:
+- Il numero dei branch, attualmente indicato come 31 ma superato.
+- I numeri delle funzionalità e dei requisiti, verificandoli sul progetto.
+- Le informazioni tecniche non più aggiornate.
+- Il copione, che attualmente dura circa 12 minuti.
+
+Obiettivo: presentazione complessiva di circa 10 minuti, con entrambi i componenti della coppia che parlano.
+
+Mantieni una distribuzione equilibrata tra Filippo e Vasile.
+
+La demo deve poter essere eseguita facilmente dal PC mentre le slide vengono mostrate dal tablet.
+
+Controlla anche che il percorso demo non dipenda da un account email che deve essere preparato manualmente all'ultimo momento.
+
+Non dichiarare che una funzione esiste se non è effettivamente implementata.
+
+## 10. PROMPT.MD
+
+Il file deve conservare i prompt originali parola per parola e nel loro ordine.
+
+Correggi esclusivamente i problemi strutturali:
+- Aggiungi il separatore `---` mancante alla riga indicata nell'audit.
+- Verifica la coerenza della formattazione.
+- Registra il prompt dell'audit precedente e quello di questa fase, se non sono già presenti.
+
+Per gli orari errati:
+- Non modificare silenziosamente gli orari originali.
+- Non ricostruire orari senza dati verificabili.
+- Segnala le voci interessate e proponi una nota esplicativa.
+
+## 11. VERIFICA FINALE
+
+Dopo tutte le modifiche:
+
+1. Esegui tutti i test automatici.
+2. Esegui Pint.
+3. Esegui PHPStan.
+4. Esegui `composer audit`.
+5. Esegui la build frontend.
+6. Esegui `migrate:fresh --seed`.
+7. Verifica le due funzionalità principali.
+8. Verifica i permessi di ogni ruolo.
+9. Controlla che non siano stati introdotti errori.
+10. Verifica la CI su GitHub.
+
+Non dichiarare completato un controllo che non hai effettivamente eseguito.
+
+## 12. GIT E STATO FINALE
+
+- Lavora sul branch `main` o su un branch di correzione appropriato.
+- Organizza le modifiche in commit chiari e descrittivi.
+- Integra le correzioni in `main` attraverso il normale flusso Git.
+- Verifica che la CI sia verde sull'ultimo commit di `main`.
+- Non creare né pubblicare il tag `v1.0`.
+- Non eseguire `git tag`, `git push origin v1.0` o operazioni equivalenti.
+
+## 13. REPORT FINALE
+
+Al termine restituisci:
+
+1. Tutte le modifiche effettuate.
+2. File modificati e nuovi file creati.
+3. Problemi risolti.
+4. Problemi rimasti aperti.
+5. Test eseguiti e relativi risultati.
+6. Stato della CI.
+7. Stato di `main` e ultimo commit.
+8. Eventuali informazioni che Filippo e Vasile devono ancora completare personalmente.
+9. Stato effettivo della preparazione della demo.
+10. Checklist finale di tutti i requisiti del professore.
+
+L'obiettivo non è semplicemente far passare i test, ma consegnare un progetto coerente, funzionante, documentato e dimostrabile.
+
+**Procedi autonomamente con tutte le correzioni tecniche e documentali che puoi effettuare senza inventare informazioni o prendere decisioni progettuali non documentate. Per le decisioni che richiedono informazioni degli autori, segnalale chiaramente e prosegui con il resto del lavoro.**
 
 ---

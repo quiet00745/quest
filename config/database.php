@@ -38,10 +38,13 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
+            // Prenotazioni simultanee: chi trova il database occupato aspetta fino a 5 secondi invece di fallire,
+            // e le transazioni prendono subito il lucchetto di scrittura (IMMEDIATE), così due prenotazioni
+            // non leggono lo stesso stato e poi si bloccano a vicenda ("database is locked").
+            'busy_timeout' => env('DB_BUSY_TIMEOUT', 5000),
             'journal_mode' => null,
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [

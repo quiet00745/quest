@@ -10,6 +10,11 @@
 | F4 | Classe 4B | allievi, utilizzatori dei visori | chiesto a voce in classe | 30/11 – 01/12 | esigenze confermate |
 | F5 | Classe IFTS | allievi, utilizzatori dei visori | chiesto a voce in classe | 30/11 – 01/12 | esigenze confermate |
 
+> **Da completare a cura degli autori (segnalato l'08/12).** Nella tabella delle esigenze ogni esigenza ha come fonte
+> "F1–F5" insieme. Se lo ricordate, indicate per ciascuna la fonte che l'ha espressa (per esempio un'esigenza venuta
+> dal prof o da una sola classe), quante persone della 4B e dell'IFTS avete sentito e quali domande avete fatto.
+> Queste informazioni non sono nel repository e non sono state ricostruite da Claude per non inventarle.
+
 ## 2. Esigenze emerse
 
 | ID | Esigenza | Fonte |
@@ -38,7 +43,7 @@
 
 | Tema | Decisione | Alternative scartate |
 |---|---|---|
-| Login | "Accedi con Google" con l'account @donboscosandona.it | email + password limitata al dominio; Microsoft |
+| Login | "Accedi con Google" con l'account @donboscosandona.it; dal 01/12 anche "Registrati" con email della scuola e password; dall'08/12 chi si registra con email e password conferma l'email con un link prima di entrare (chiesto dagli autori nella correzione dopo l'audit) | Microsoft |
 | Accesso solo 4B e IFTS | ~~elenco di email autorizzate~~ → (30/11) richiesta di accesso accettata dal prof → **(01/12) accesso immediato**: si entra con Google o ci si registra con l'email @donboscosandona.it scegliendo la classe (4B o IFTS) e si usa subito l'app; il prof può eliminare i profili | elenco email; approvazione del prof per ogni richiesta (tolta il 01/12: rallentava l'inizio); qualsiasi account |
 | Orari | l'admin crea i trimestri e, per ognuno, le pause di 4B e IFTS; si prenota un visore per una pausa | pause uguali per tutti; fasce orarie libere |
 | Limite prenotazioni | un visore per pausa; una sola prenotazione attiva alla volta; dopo la pausa usata si può prenotare di nuovo, ma non la pausa subito successiva dello stesso giorno (es. usata la 1ª → si riprenota dalla 3ª) | max 1 al giorno; nessun limite; max 3 a settimana |
@@ -46,11 +51,11 @@
 | Ruoli | admin = prof; il prof può nominare allievi "subadmin" e sceglie lui quali permessi dare a ciascuno | admin = gli autori; referente per classe |
 | Proposte di app | modulo (nome, link, prezzo, motivo), voto degli allievi, stato deciso dall'admin | — |
 | Visori | l'admin può segnare un visore come non disponibile | — |
-| Prestito a casa: orari | ritiro a fine lezioni, riconsegna entro l'inizio delle lezioni del giorno di scuola successivo (venerdì → lunedì) | ammesso anche il sabato |
+| Prestito a casa: orari | ritiro a fine lezioni, riconsegna entro l'inizio delle lezioni del giorno di scuola successivo **della propria classe** (per esempio per la 4B, che è a scuola giovedì e venerdì, dal venerdì al giovedì dopo); si saltano weekend e giorni di chiusura | ammesso anche il sabato |
 | Prestito a casa: regole | richiesta dell'allievo approvata dall'admin (o subadmin con permesso); max 1 prestito a settimana | automatico; nessun limite |
-| Grafica | pagina originale in stile "pagina prodotto Apple" (sfondo scuro, titoli grandi, animazioni allo scroll) applicata a tutta l'app; niente logo, testi o layout copiati da Apple | copia identica del sito Apple (non permessa: marchi e copyright) |
+| Grafica | (30/11) pagina originale in stile "pagina prodotto Apple" (sfondo scuro, titoli grandi, animazioni allo scroll) applicata a tutta l'app; niente logo, testi o layout copiati da Apple → **(01/12) nuovo aspetto** deciso dagli autori: nero con accento lime e viola, pannelli di vetro, titoli con il carattere Unbounded, visori 3D al posto delle foto (vedi CLAUDE.md, "Design") | copia identica del sito Apple (non permessa: marchi e copyright) |
 | Modello 3D | file .glb con licenza libera (Creative Commons) trovato dagli autori, mostrato con model-viewer, con i crediti dell'autore | modello creato in codice; nessun 3D |
-| Nomi dei visori | "Quest 3 · 1"…"Quest 3 · 4" e "Quest 2", con un campo modello | nomi liberi |
+| Nomi dei visori | "Quest 3 · 1"…"Quest 3 · 4" e "Quest 2", con un campo modello; (30/11) ogni visore ha il **numero** scritto sull'etichetta: si prenota "Visore 3" e si prende quello con il 3 | nomi liberi |
 | Funzioni in più (01/12) | dall'elenco di 20 proposte gli autori hanno scelto le n. 7, 8, 9, 10, 15, 16, 17, 18, 19; ricarica dopo ogni uso, pagina Adesso pubblica senza nomi, chiusure per tutti o per una classe, export CSV + pagina stampabile | le altre 11 proposte (catalogo app, commenti, valutazioni, diario, registro azioni…) |
 | Prestito a casa: ritardo | l'admin segna la riconsegna; se il visore non torna in tempo il prestito risulta "in ritardo" e l'allievo non può più prenotare nessun visore | solo segnalazione |
 
@@ -61,22 +66,22 @@ Priorità: **M** = indispensabile (deve funzionare alla demo), **S** = important
 | ID | Requisito | Esigenza | Priorità | Dove si trova nell'app |
 |---|---|---|---|---|
 | R1 | La pagina di accesso offre il pulsante "Accedi con Google" | E2 | M | pagina di login: pulsante "Accedi con Google" (Laravel Socialite) |
-| R2 | Solo gli account Google della scuola (@donboscosandona.it) possono chiedere l'accesso; gli altri vengono rifiutati subito | E3 | M | GoogleLoginController (controllo del dominio) |
-| R3 | Alla richiesta l'allievo sceglie la sua classe (4B o IFTS); il prof la conferma o la corregge | E3, E5 | M | pagina Richiesta di accesso (/richiesta-accesso) e Amministrazione → Utenti |
-| R4 | Chi si registra (email della scuola + classe) o entra con Google la prima volta (sceglie la classe) usa subito l'app, senza approvazione del prof | E3, E18 | M | Registrati (/register), scelta della classe (/richiesta-accesso), middleware EnsureUserIsApproved |
+| R2 | Solo gli account della scuola (@donboscosandona.it) possono entrare, con Google o con "Registrati"; gli altri vengono rifiutati subito | E3 | M | GoogleLoginController (controllo del dominio), CreateNewUser (email che finisce con @donboscosandona.it) |
+| R3 | Al primo accesso (o quando si registra) l'allievo sceglie la sua classe (4B o IFTS); il prof la conferma o la corregge | E3, E5 | M | scelta della classe (/richiesta-accesso, Registrati) e Amministrazione → Utenti → "Classe, ruolo e permessi" (solo il prof) |
+| R4 | Chi entra con Google la prima volta (sceglie la classe) o si registra (email della scuola + classe, poi conferma l'email con il link ricevuto) usa l'app senza approvazione del prof | E3, E18 | M | Registrati (/register), verifica dell'email (Fortify), scelta della classe (/richiesta-accesso), middleware EnsureUserIsApproved |
 | R5 | L'admin può creare i trimestri (nome, data di inizio, data di fine) | E5 | M | Amministrazione → Trimestri e orari (/admin/trimestri) |
 | R6 | Per ogni trimestre l'admin definisce le pause di ciascuna classe (giorno della settimana, ora di inizio, ora di fine) | E5 | M | Trimestri e orari → Pause: settimana per classe, aggiunta su più giorni insieme |
 | R7 | L'admin può modificare le pause da una pagina semplice, senza toccare il codice | E5, E4 | M | Pause: modifica/eliminazione con un clic, turni numerati da soli, copia orario da un altro trimestre |
-| R8 | L'allievo vede le pause della propria classe nel trimestre in corso e i visori liberi per ciascuna | E4, E5 | M | pagina Prenota (/prenota): scelta del giorno e griglia pause × visori |
+| R8 | L'allievo vede le pause della propria classe nel trimestre in corso e i visori liberi per ciascuna | E4, E5 | M | pagina Prenota (/prenota): scelta tra i prossimi 6 giorni di scuola della classe (gli stessi accettati dal server, BookingService::bookableDays) e griglia pause × visori con il numero di ogni visore |
 | R9 | L'allievo prenota un visore per una pausa in pochi tocchi | E4 | M | pagina Prenota: tocco su un visore libero + conferma |
-| R10 | Grafica in stile futuristico/Apple, coerente (colori, caratteri, spaziature) e comoda su telefono e tablet | E1, E4 | M | home (/) + layout app e login (stile pagina prodotto, testato su telefono) |
+| R10 | Grafica in stile futuristico, coerente (colori, caratteri, spaziature) e comoda su telefono e tablet | E1, E4 | M | home (/) + layout app e login (nero con lime e viola, vetro, Unbounded; testato su telefono) |
 | R11 | Un visore non può essere prenotato due volte per la stessa pausa nello stesso giorno | E6 | M | BookingService::isTaken (confronta gli orari, anche dell'altra classe) |
 | R12 | Un allievo può avere una sola prenotazione attiva (non ancora conclusa) alla volta | E6 | M | BookingService::activeBookingOf + riquadro "La tua prenotazione" |
 | R13 | Dopo una pausa usata, l'allievo non può prenotare la pausa immediatamente successiva dello stesso giorno | E6 | M | BookingService::usedPreviousTurn |
 | R14 | Non si può prenotare per pause già passate né quando mancano meno di 30 minuti all'inizio della pausa | E7 | M | BookingService::ensureCanBook (pause passate, limite 30 minuti) |
-| R15 | L'allievo può annullare la propria prenotazione fino a 30 minuti prima dell'inizio della pausa | E7 | S | pagina Prenota, pulsante Annulla (BookingService::cancel) |
+| R15 | L'allievo può annullare la propria prenotazione fino a 30 minuti prima dell'inizio della pausa; chi ha il permesso "gestire_prenotazioni" vede e annulla anche quelle degli altri, che vedono il motivo | E7, E8 | S | pagina Prenota, pulsante Annulla; Amministrazione → Prenotazioni (/admin/prenotazioni); BookingService::cancel |
 | R16 | Ci sono tre ruoli: studente, subadmin, admin (prof) | E8 | M | campo users.role (studente, subadmin, admin) |
-| R17 | L'admin può promuovere un allievo a subadmin e scegliere i suoi permessi (es. gestire visori, pause, email autorizzate, proposte, prenotazioni) | E8 | S | Amministrazione → Utenti → "Ruolo e permessi" (solo il prof) |
+| R17 | L'admin può promuovere un allievo a subadmin e scegliere i suoi permessi (gestire visori, orari, vedere gli iscritti, approvare i prestiti, gestire prenotazioni e proposte) | E8 | S | Amministrazione → Utenti → "Classe, ruolo e permessi" (solo il prof); User::PERMISSIONS |
 | R18 | L'allievo può proporre un'app indicando nome, link, prezzo indicativo e motivo | E9 | S | pagina Proposte di app (/proposte): modulo con nome, link, prezzo e motivo, con controllo degli input |
 | R19 | Ogni allievo può votare una proposta una sola volta; l'elenco si ordina per numero di voti | E9 | S | Proposte di app: pulsante voto (un voto a testa, unique nel database), elenco ordinato per voti |
 | R20 | L'admin cambia lo stato di una proposta (in attesa, approvata, acquistata, rifiutata) | E10 | S | Proposte di app: pulsanti di stato visibili solo a chi ha "gestire_proposte" |
@@ -87,12 +92,12 @@ Priorità: **M** = indispensabile (deve funzionare alla demo), **S** = important
 | R25 | Un allievo può avere al massimo 1 prestito a casa a settimana | E6, E12 | S | LoanService::request (max 1 prestito a settimana) |
 | R26 | Durante il prestito (dal ritiro alla riconsegna) il visore non è prenotabile per le pause | E12 | S | BookingService::isOnLoan (visore "In prestito" nella griglia) |
 | R27 | L'admin segna il visore come riconsegnato; se scade l'orario di riconsegna il prestito diventa "in ritardo" | E13 | S | Amministrazione → Prestiti: "Riconsegnato"; comando quest:check-loans ogni 5 minuti |
-| R28 | Un allievo con un prestito in ritardo viene bloccato e non può più prenotare nessun visore | E13 | S | LoanService::markOverdue (prestito in ritardo → allievo bloccato) |
+| R28 | Un allievo con un prestito in ritardo viene bloccato e non può più prenotare nessun visore; le sue prenotazioni future vengono annullate con il motivo | E13 | S | LoanService::markOverdue (prestito in ritardo → allievo bloccato), BookingService::cancelFutureBookingsOf |
 | R29 | Anche l'admin (prof) può prenotare un visore per una pausa e chiedere un prestito a casa | E14 | M | pagina Prenota: il prof sceglie la classe e prenota (BookingService) |
 | R30 | Solo l'admin (prof) ha un pulsante "Sblocca" per togliere il blocco a un allievo | E15 | S | Amministrazione → Utenti → pulsante "Sblocca" (solo il prof) |
-| R31 | Ogni visore ha un modello (Meta Quest 3 o Meta Quest 2), visibile nella griglia di prenotazione | E17 | S | campo headsets.model (quest3 / quest2); nomi "Quest 3 · 1-4" e "Quest 2" |
+| R31 | Ogni visore ha un modello (Meta Quest 3 o Meta Quest 2) e un numero, visibili nella griglia di prenotazione | E17 | S | campi headsets.model (quest3 / quest2) e headsets.number; nella app "Visore 1"…"Visore 5" |
 | R32 | Home in stile pagina prodotto con il modello 3D del visore che si ruota col dito | E1, E16 | S | home (/): pagina prodotto con modelli 3D CC-BY (componente headset-viewer, model-viewer) |
-| R33 | Stesso stile (colori, caratteri, spaziature) in tutte le pagine dell'app | E1, E16 | M | tutte le pagine: sfondo nero, vetro, logo Quest, accento azzurro, font di sistema; login, app e admin con lo stesso stile; testi in italiano (lang/it.json) |
+| R33 | Stesso stile (colori, caratteri, spaziature) in tutte le pagine dell'app | E1, E16 | M | tutte le pagine: sfondo nero, vetro, logo Quest, accento lime e viola, titoli Unbounded; login, app e admin con lo stesso stile; testi in italiano (lang/it.json) |
 | R34 | Ogni classe vede e prenota solo nei suoi giorni di scuola, ricavati dal calendario delle pause; il prestito si ritira solo in un giorno di scuola della propria classe | E19 | M | SchoolBreak::classHasSchool, pagina Prenota (giorni della classe), LoanService::request |
 | R35 | Nel calendario della settimana tipo di un trimestre si aggiunge una pausa toccando uno spazio vuoto: giorno e ora si compilano da soli | E5, E19 | S | Trimestri e orari → Pause, calendario "Settimana tipo" (prefillAt) |
 | R36 | Dalla dashboard si prenota con un tocco un visore libero della prossima pausa prenotabile | E4 | C | Dashboard → Visori nella prossima pausa prenotabile (quickBook) |
@@ -109,3 +114,17 @@ Priorità: **M** = indispensabile (deve funzionare alla demo), **S** = important
 | R47 | Giorni di chiusura (gita, verifica, vacanze) per tutte le classi o per una: non si prenota e non si chiede il prestito | E5, E19 | S | Amministrazione → Avvisi e chiusure, BookingService, LoanService |
 | R48 | Esportazione di prenotazioni e prestiti in CSV (Excel) e in una pagina stampabile come PDF | E8 | C | Statistiche → Esporta per la scuola |
 | R49 | L'app si installa sul telefono come un'app (icona, tema scuro, schermo intero, pagina offline) | E1, E4 | C | manifest.webmanifest, sw.js, offline.html |
+
+## 5. Funzioni tecniche non legate a un'esigenza
+
+Ci sono nell'app ma non vengono dalle interviste: servono a sviluppare, presentare o mettere in sicurezza il progetto.
+
+| Funzione | Dove |
+|---|---|
+| Slide e copione della presentazione | /slide, /copione (anche slide.pdf e copione.pdf) |
+| Passkey e autenticazione a due fattori (già nello starter kit Livewire) | Impostazioni → Sicurezza |
+| Conferma dell'email per chi si registra con email e password | Fortify (emailVerification), dall'08/12 |
+| Motivo dell'annullamento di una prenotazione mostrato a chi l'aveva fatta | campo bookings.cancel_reason |
+| Un secondo amministratore negli utenti di prova | admin@quest.test (seeder) |
+| Quando Google si collega a un account registrato a mano, la vecchia password non vale più | GoogleLoginController |
+| Controlli automatici a ogni push: stile (Pint), analisi statica (PHPStan) e test | GitHub Actions (.github/workflows/tests.yml) |

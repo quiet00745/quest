@@ -58,6 +58,9 @@
                             </flux:sidebar.item>
                         @endcan
                         @can('gestire_prenotazioni')
+                            <flux:sidebar.item icon="calendar" :href="route('admin.bookings')" :current="request()->routeIs('admin.bookings')" wire:navigate>
+                                Prenotazioni
+                            </flux:sidebar.item>
                             <flux:sidebar.item icon="chart-bar" :href="route('admin.stats')" :current="request()->routeIs('admin.stats')" wire:navigate>
                                 Statistiche
                             </flux:sidebar.item>

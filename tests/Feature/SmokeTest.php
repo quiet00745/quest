@@ -49,7 +49,7 @@ class SmokeTest extends TestCase
             'gestire_visori' => ['/admin/visori', "/admin/visori/{$headset->id}"],
             'approvare_prestiti' => ['/admin/prestiti'],
             'gestire_orari' => ['/admin/trimestri', "/admin/trimestri/{$term->id}/pause", '/admin/avvisi'],
-            'gestire_prenotazioni' => ['/admin/statistiche', '/admin/esporta/stampa', '/admin/esporta/prenotazioni.csv', '/admin/esporta/prestiti.csv'],
+            'gestire_prenotazioni' => ['/admin/prenotazioni', '/admin/statistiche', '/admin/esporta/stampa', '/admin/esporta/prenotazioni.csv', '/admin/esporta/prestiti.csv'],
         ];
         $allAdmin = array_merge(...array_values($admin));
 

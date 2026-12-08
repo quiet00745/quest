@@ -99,8 +99,10 @@ class NoticesAndClosuresTest extends TestCase
 
         // L'IFTS no, e nella pagina Prenota vede il motivo.
         $ifts = User::factory()->create(['classe' => 'IFTS']);
+        // Il giorno si sceglie con selectDay(): la proprietà date è #[Locked] e non si cambia dal browser.
         Livewire::actingAs($ifts)->test('pages::bookings.index')
-            ->set('date', '2026-12-01')
+            ->call('selectDay', '2026-12-01')
+            ->assertSet('date', '2026-12-01')
             ->assertSee('Giorno di chiusura: Verifica');
     }
 

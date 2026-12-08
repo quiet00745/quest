@@ -11,7 +11,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Pagina admin "Utenti": richieste di accesso, ruoli, permessi e sblocco.
+ * Pagina admin "Utenti": elenco degli iscritti, classe (R3), ruoli, permessi, sblocco ed eliminazione.
  */
 class AdminUsersTest extends TestCase
 {

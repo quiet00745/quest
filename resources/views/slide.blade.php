@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 {{--
     Slide della presentazione (mercoledì 9/12, prorogata dal 2/12), nello stesso stile dell'app.
+    Si proiettano dal tablet (pagina /slide) mentre la demo si fa dal PC.
     Dal vivo: http://localhost:8000/slide — frecce ← → (o swipe) per cambiare slide, N per le note, F per lo schermo intero.
     PDF: stampa del browser (una slide per pagina, 16:9) → slide.pdf nella radice del repository.
 
@@ -14,11 +15,13 @@
 
     $headsets = Headset::count();
 
-    // Numeri del progetto mostrati nelle slide (aggiornati il 02/12, dopo il controllo generale).
-    $tests = 146;
-    $commits = 140;
-    $branches = 31;
-    $prompts = 110;
+    // Numeri del progetto mostrati nelle slide (aggiornati l'08/12, arrotondati per difetto: mostrati con "+").
+    // commit: git rev-list --count HEAD · branch: commit di merge in main (senza "Unito main in ...")
+    // prompt: intestazioni "## 20" in prompt.md · test: php artisan test ("Tests: N passed").
+    $tests = 150;
+    $commits = 170;
+    $branches = 35;
+    $prompts = 130;
 
     $label = 'mb-4 font-marker text-[clamp(1.1rem,1.6vw,1.6rem)] text-lime';
     $title = 'font-display text-[clamp(2rem,3.6vw,3.6rem)] leading-[1.05] font-light tracking-tight';
@@ -132,7 +135,7 @@
                 <li>Le app da comprare si scelgono a voce, senza sapere cosa vuole la classe.</li>
             </ul>
         </div>
-        <aside class="notes"><b>Vasile · 1 min.</b> Raccontate una pausa vera: corsa, discussioni, visore scarico.</aside>
+        <aside class="notes"><b>Vasile · 45 s.</b> Raccontate una pausa vera: corsa, discussioni, visore scarico.</aside>
     </section>
 
     {{-- 3 · La soluzione — Vasile --}}
@@ -143,7 +146,7 @@
             <h2 class="{{ $title }}">Prenoti il visore in tre tocchi, dal telefono.</h2>
             <ol class="mt-8 space-y-3">
                 @foreach ([
-                    ['Entra', 'Ti registri con l\'email della scuola e scegli la classe. Sei subito dentro.', 'bg-lime text-black'],
+                    ['Entra', 'Con Google o con l\'email della scuola, confermata dal link. Scegli la classe e sei dentro.', 'bg-lime text-black'],
                     ['Scegli', 'Il giorno, la pausa e il visore libero. Vedi subito cosa è occupato.', 'bg-grape text-white'],
                     ['Gioca', 'Prendi il visore con il tuo numero. A fine pausa tocca a un altro.', 'bg-white text-black'],
                 ] as [$step, $text, $chip])
@@ -157,10 +160,10 @@
                 @endforeach
             </ol>
         </div>
-        <aside class="notes"><b>Vasile · 1 min.</b> Tre passi, niente di più: è il messaggio da ricordare.</aside>
+        <aside class="notes"><b>Vasile · 45 s.</b> Tre passi, niente di più: è il messaggio da ricordare. Poi passa la parola a Filippo.</aside>
     </section>
 
-    {{-- 4 · Perché Quest — Vasile --}}
+    {{-- 4 · Perché Quest — Filippo --}}
     <section class="slide" data-model="left" data-theta="1050" data-phi="74" data-scale="0.95">
         <img src="{{ asset('images/quest3-render.webp') }}" alt="" class="print-headset absolute top-[12%] left-[3%] hidden h-[76%] w-[44%] object-contain">
         <div class="slide-body">
@@ -175,7 +178,7 @@
                 <div><dt class="font-semibold text-lime">Avvisi e conto alla rovescia</dt><dd class="mt-1 text-[#C7C7CC]">Sai quanto manca alla tua pausa.</dd></div>
             </dl>
         </div>
-        <aside class="notes"><b>Vasile · 1 min 30 s.</b> Poi passa la parola: «Filippo vi fa vedere perché funziona davvero.»</aside>
+        <aside class="notes"><b>Filippo · 1 min.</b> Poi ripassa la parola: «Da dove vengono queste funzioni? Ve lo dice Vasile.»</aside>
     </section>
 
     {{-- 5 · Le esigenze — Vasile --}}
@@ -190,7 +193,7 @@
             </div>
             <p class="mt-8 {{ $body }}"><span class="text-white">Chi abbiamo ascoltato:</span> noi due, il prof. Andrea Ros, la classe 4B e la classe IFTS. In ANALISI.md ogni requisito è collegato alla sua esigenza.</p>
         </div>
-        <aside class="notes"><b>Vasile · 1 min.</b> Fonti in ANALISI.md: noi due, il prof. Ros, la 4B e l'IFTS, a voce in classe.</aside>
+        <aside class="notes"><b>Vasile · 45 s.</b> Fonti in ANALISI.md: noi due, il prof. Ros, la 4B e l'IFTS, a voce in classe.</aside>
     </section>
 
     {{-- 6 · Le regole — Filippo --}}
@@ -202,16 +205,16 @@
             <ul class="mt-8 space-y-3 {{ $body }}">
                 <li>Ogni classe vede solo i suoi giorni: IFTS lunedì–mercoledì, 4B giovedì e venerdì.</li>
                 <li>Una prenotazione attiva alla volta, e dopo la pausa si salta un turno.</li>
-                <li>Si prenota e si annulla fino a 30 minuti prima.</li>
+                <li>Si prenota solo nei prossimi 6 giorni di scuola; si prenota e si annulla fino a 30 minuti prima.</li>
                 <li>Gite e vacanze: il prof chiude il giorno e nessuno prenota.</li>
                 <li>Un visore guasto sparisce dalle prenotazioni, con un avviso.</li>
-                <li><span class="text-lime">{{ $tests }} test automatici</span> provano ogni regola e ogni caso limite.</li>
+                <li><span class="text-lime">{{ $tests }}+ test automatici</span> provano ogni regola e ogni caso limite.</li>
             </ul>
         </div>
-        <aside class="notes"><b>Filippo · 1 min 30 s.</b> Le regole stanno in app/Services/BookingService.php e LoanService.php.</aside>
+        <aside class="notes"><b>Filippo · 1 min.</b> Le regole stanno in app/Services/BookingService.php e LoanService.php.</aside>
     </section>
 
-    {{-- 7 · Demo — Filippo --}}
+    {{-- 7 · Demo — Vasile e Filippo --}}
     <section class="slide" data-model="right" data-theta="2190" data-phi="82" data-scale="1.05">
         <img src="{{ asset('images/quest3-render.webp') }}" alt="" class="print-headset absolute top-[12%] right-[3%] hidden h-[76%] w-[44%] object-contain">
         <div class="slide-body">
@@ -219,11 +222,11 @@
             <h2 class="{{ $title }}">Proviamola.</h2>
             <ol class="mt-8 space-y-3 {{ $body }}">
                 @foreach ([
-                    'Un nuovo allievo si registra, sceglie la classe ed entra subito.',
-                    'Prenota al volo dalla dashboard, anche dal telefono.',
-                    'Prova a prenotare un secondo visore: l\'app glielo impedisce.',
-                    'Il prof segna un visore guasto: chi l\'aveva prenotato vede l\'avviso.',
-                    'Sul proiettore la pagina Adesso si aggiorna da sola.',
+                    'La home: il visore 3D si muove mentre scorri.',
+                    'Luca (4B) entra: in dashboard c\'è la sua prenotazione.',
+                    'Prenota: gli occupati non si toccano, un secondo visore l\'app lo rifiuta.',
+                    'Proposte: Luca propone un\'app e vota.',
+                    'Il prof cambia lo stato della proposta, segna un visore non disponibile e annulla una prenotazione.',
                 ] as $i => $step)
                     <li class="flex gap-4">
                         <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-lime font-display text-sm font-black text-black">{{ $i + 1 }}</span>
@@ -232,7 +235,7 @@
                 @endforeach
             </ol>
         </div>
-        <aside class="notes"><b>Filippo alla tastiera, Vasile commenta · 3 min.</b> Prima: php artisan migrate:fresh --seed e php artisan serve.</aside>
+        <aside class="notes"><b>Demo dal PC · 3 min.</b> Filippo alla tastiera; Vasile racconta Luca, Filippo il prof. Prima: php artisan migrate:fresh --seed e php artisan serve. Account: luca@quest.test e prof@quest.test, password «password».</aside>
     </section>
 
     {{-- 8 · Per il prof — Filippo --}}
@@ -243,13 +246,14 @@
             <h2 class="{{ $title }}">Il prof gestisce tutto, senza fogli e senza email.</h2>
             <ul class="mt-8 space-y-3 {{ $body }}">
                 <li><span class="text-white">Orari a calendario:</span> le pause di 4B e IFTS per ogni trimestre.</li>
-                <li><span class="text-white">Aiutanti:</span> nomina un subadmin e sceglie cosa può fare.</li>
+                <li><span class="text-white">Utenti:</span> conferma o corregge la classe, nomina i subadmin e sceglie cosa possono fare.</li>
+                <li><span class="text-white">Prenotazioni:</span> vede quelle di tutti e le annulla se serve.</li>
                 <li><span class="text-white">Prestiti:</span> approva, segna la riconsegna, sblocca chi è in ritardo.</li>
                 <li><span class="text-white">Visori:</span> guasti, segnalazioni, ricarica e storico.</li>
                 <li><span class="text-white">Statistiche:</span> visori e orari più usati, esportazione Excel e PDF.</li>
             </ul>
         </div>
-        <aside class="notes"><b>Filippo · 1 min.</b> Se c'è tempo aprite /admin/statistiche.</aside>
+        <aside class="notes"><b>Filippo · 45 s.</b> Se c'è tempo aprite /admin/statistiche.</aside>
     </section>
 
     {{-- 9 · Come l'abbiamo costruita — insieme --}}
@@ -260,12 +264,12 @@
             <h2 class="{{ $title }}">Un branch per ogni funzione, un commit per ogni passo.</h2>
             <div class="mt-8 flex flex-wrap gap-10">
                 <div><p class="font-display text-[clamp(2.2rem,4vw,4rem)] leading-none font-black text-lime">{{ $commits }}+</p><p class="mt-2 text-[#8E8E93]">commit</p></div>
-                <div><p class="font-display text-[clamp(2.2rem,4vw,4rem)] leading-none font-black text-white">{{ $branches }}</p><p class="mt-2 text-[#8E8E93]">branch uniti a main</p></div>
+                <div><p class="font-display text-[clamp(2.2rem,4vw,4rem)] leading-none font-black text-white">{{ $branches }}+</p><p class="mt-2 text-[#8E8E93]">branch uniti a main</p></div>
                 <div><p class="font-display text-[clamp(2.2rem,4vw,4rem)] leading-none font-black text-white">{{ $prompts }}+</p><p class="mt-2 text-[#8E8E93]">prompt in prompt.md</p></div>
             </div>
             <p class="mt-8 {{ $body }}">Laravel 13, Livewire, Tailwind CSS 4 e SQLite. Repository quest condiviso con il prof, .env e vendor esclusi. Con Claude Code le decisioni le abbiamo prese noi e abbiamo provato ogni risultato.</p>
         </div>
-        <aside class="notes"><b>Insieme · 1 min.</b> Spiegate i permessi che avete dato ai collaboratori e perché.</aside>
+        <aside class="notes"><b>Vasile 30 s, Filippo 30 s.</b> Spiegate i permessi che avete dato ai collaboratori e perché.</aside>
     </section>
 
     {{-- 10 · Chiusura — insieme --}}
@@ -280,7 +284,7 @@
             <p class="mt-8 text-[clamp(1.05rem,1.5vw,1.5rem)] text-[#C7C7CC]">Meno attese, nessuna discussione, visori sempre pronti.</p>
             <p class="mt-2 text-[clamp(1.05rem,1.5vw,1.5rem)] text-[#8E8E93]">github.com/quiet00745/quest · Vasile e Filippo</p>
         </div>
-        <aside class="notes"><b>Insieme · 30 s.</b> Chiudete con la frase del copione, poi rispondete tutti e due.</aside>
+        <aside class="notes"><b>Vasile 15 s, Filippo 15 s.</b> Chiudete con la frase del copione, poi rispondete tutti e due.</aside>
     </section>
 </main>
 

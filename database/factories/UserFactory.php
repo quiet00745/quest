@@ -33,16 +33,8 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
-            'status' => 'approvato',   // di default gli utenti finti sono già accettati dal prof
+            'status' => 'approvato',   // dal 01/12 tutti gli utenti sono "approvato" (niente approvazione del prof)
         ];
-    }
-
-    /**
-     * Utente che ha chiesto l'accesso e aspetta il prof.
-     */
-    public function pending(): static
-    {
-        return $this->state(fn (array $attributes) => ['status' => 'in_attesa']);
     }
 
     /**
