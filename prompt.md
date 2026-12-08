@@ -1464,3 +1464,58 @@ L'obiettivo non è semplicemente far passare i test, ma consegnare un progetto c
 **Procedi autonomamente con tutte le correzioni tecniche e documentali che puoi effettuare senza inventare informazioni o prendere decisioni progettuali non documentate. Per le decisioni che richiedono informazioni degli autori, segnalale chiaramente e prosegui con il resto del lavoro.**
 
 ---
+
+## 2026-12-08 16:17 — Claude Code
+
+Avvia l'app subito così la vedo e
+
+# Revisione login Quest – Google e accesso demo
+
+Analizza e modifica il sistema di autenticazione di Quest seguendo queste indicazioni.
+
+## 1. Rimuovere completamente il 2FA
+- Elimina il sistema di autenticazione a due fattori (2FA).
+- Rimuovi eventuali schermate, pulsanti, impostazioni, middleware, controlli, configurazioni e riferimenti al 2FA.
+- Controlla che non rimangano funzionalità inutilizzate o collegamenti a questo sistema.
+- Non introdurre altri sistemi di autenticazione aggiuntivi.
+
+## 2. Login con Google
+Controlla la pagina di login e verifica che sia presente un pulsante ben visibile per accedere con Google.
+
+- Il pulsante deve essere chiaramente riconoscibile e avere una dicitura come **"Accedi con Google"**.
+- Verifica che il pulsante avvii correttamente il flusso OAuth già previsto dal progetto.
+- Se il pulsante manca, aggiungilo.
+- Se il flusso presenta problemi, correggili.
+- Mantieni una grafica coerente con lo stile attuale di Quest.
+- Se le credenziali Google non sono configurate nell'ambiente, non inventare credenziali: segnala cosa manca e assicurati che l'interfaccia sia comunque corretta.
+
+## 3. Login manuale esclusivamente per la demo
+Il login manuale tramite email e password deve essere mantenuto esclusivamente per consentire di mostrare e testare l'applicazione durante la presentazione.
+
+- Mantieni gli account demo e le relative credenziali di test già previsti dal progetto.
+- Rendi chiaro che si tratta di un accesso dimostrativo, ad esempio con una dicitura **"Accesso demo"**.
+- Non eliminare le credenziali demo o i dati necessari alla presentazione.
+- Non utilizzare il login manuale come modalità di accesso ordinaria per gli utenti reali.
+- Non compromettere il funzionamento del login Google.
+
+## 4. Controlli e test
+Dopo le modifiche:
+
+- Verifica che il pulsante Google sia presente nella pagina di login.
+- Verifica che il flusso OAuth sia collegato correttamente.
+- Verifica che il login manuale demo continui a funzionare con gli account già presenti.
+- Verifica che non esistano più riferimenti o funzionalità 2FA.
+- Controlla eventuali problemi di sicurezza o regressioni introdotti dalle modifiche.
+- Esegui i test automatici, i controlli statici e la build.
+- Aggiorna la documentazione se necessario.
+
+## 5. Vincoli
+- Non modificare funzionalità estranee all'autenticazione.
+- Non cancellare account, dati o seeder utili alla demo.
+- Non modificare inutilmente la grafica e la struttura dell'app.
+- Non creare, modificare, eliminare o pubblicare il tag Git `v1.0`.
+- Non eseguire operazioni sul tag `v1.0`.
+
+Al termine, restituisci un riepilogo delle modifiche, dei test eseguiti e di ciò che eventualmente non è stato possibile verificare.
+
+---

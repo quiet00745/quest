@@ -36,15 +36,15 @@
 | E15 | Il prof deve poter rimediare a un blocco sbagliato | F1, F2, F3, F4, F5 |
 | E16 | L'app deve sembrare una pagina prodotto in stile Apple, con il modello 3D dei visori | F1, F2, F3, F4, F5 |
 | E17 | La scuola ha due modelli di visore: 4 Meta Quest 3 e 1 Meta Quest 2 | F1, F2, F3, F4, F5 |
-| E18 | ~~Il prof deve decidere chi può usare l'app: gli allievi entrano con Google ma il prof accetta o rifiuta ogni richiesta~~ → rivista dagli autori il 01/12: chi si registra con l'email della scuola entra subito, senza aspettare il prof | F1, F2, F3, F4, F5 |
+| E18 | ~~Il prof deve decidere chi può usare l'app: gli allievi entrano con Google ma il prof accetta o rifiuta ogni richiesta~~ → rivista dagli autori il 01/12: si entra subito con l'account della scuola, senza aspettare il prof (dall'08/12 solo con Google) | F1, F2, F3, F4, F5 |
 | E19 | Le classi sono a scuola in giorni diversi (l'IFTS da lunedì a mercoledì, la 4B giovedì e venerdì) e il calendario delle pause di ogni trimestre deve rispecchiarlo ed essere facile da modificare | F1, F2, F3, F4, F5 |
 
 ## 3. Decisioni prese dagli autori
 
 | Tema | Decisione | Alternative scartate |
 |---|---|---|
-| Login | "Accedi con Google" con l'account @donboscosandona.it; dal 01/12 anche "Registrati" con email della scuola e password; dall'08/12 chi si registra con email e password conferma l'email con un link prima di entrare (chiesto dagli autori nella correzione dopo l'audit) | Microsoft |
-| Accesso solo 4B e IFTS | ~~elenco di email autorizzate~~ → (30/11) richiesta di accesso accettata dal prof → **(01/12) accesso immediato**: si entra con Google o ci si registra con l'email @donboscosandona.it scegliendo la classe (4B o IFTS) e si usa subito l'app; il prof può eliminare i profili | elenco email; approvazione del prof per ogni richiesta (tolta il 01/12: rallentava l'inizio); qualsiasi account |
+| Login | "Accedi con Google" con l'account @donboscosandona.it; dal 01/12 c'era anche "Registrati" con email della scuola e password → **(08/12) revisione degli autori**: gli utenti veri entrano solo con Google; email e password restano solo per l'"Accesso demo" con gli account di prova della presentazione; tolti registrazione, "password dimenticata" e autenticazione a due fattori | Microsoft; registrazione con email e password (tolta l'08/12) |
+| Accesso solo 4B e IFTS | ~~elenco di email autorizzate~~ → (30/11) richiesta di accesso accettata dal prof → **(01/12) accesso immediato**: si entra con l'account @donboscosandona.it scegliendo la classe (4B o IFTS) e si usa subito l'app; il prof può eliminare i profili (dall'08/12 si entra solo con Google) | elenco email; approvazione del prof per ogni richiesta (tolta il 01/12: rallentava l'inizio); qualsiasi account |
 | Orari | l'admin crea i trimestri e, per ognuno, le pause di 4B e IFTS; si prenota un visore per una pausa | pause uguali per tutti; fasce orarie libere |
 | Limite prenotazioni | un visore per pausa; una sola prenotazione attiva alla volta; dopo la pausa usata si può prenotare di nuovo, ma non la pausa subito successiva dello stesso giorno (es. usata la 1ª → si riprenota dalla 3ª) | max 1 al giorno; nessun limite; max 3 a settimana |
 | Scadenze | prenotare e annullare fino a 30 minuti prima dell'inizio della pausa; pause passate non prenotabili | fino all'inizio della pausa; solo il giorno stesso |
@@ -65,10 +65,10 @@ Priorità: **M** = indispensabile (deve funzionare alla demo), **S** = important
 
 | ID | Requisito | Esigenza | Priorità | Dove si trova nell'app |
 |---|---|---|---|---|
-| R1 | La pagina di accesso offre il pulsante "Accedi con Google" | E2 | M | pagina di login: pulsante "Accedi con Google" (Laravel Socialite) |
-| R2 | Solo gli account della scuola (@donboscosandona.it) possono entrare, con Google o con "Registrati"; gli altri vengono rifiutati subito | E3 | M | GoogleLoginController (controllo del dominio), CreateNewUser (email che finisce con @donboscosandona.it) |
-| R3 | Al primo accesso (o quando si registra) l'allievo sceglie la sua classe (4B o IFTS); il prof la conferma o la corregge | E3, E5 | M | scelta della classe (/richiesta-accesso, Registrati) e Amministrazione → Utenti → "Classe, ruolo e permessi" (solo il prof) |
-| R4 | Chi entra con Google la prima volta (sceglie la classe) o si registra (email della scuola + classe, poi conferma l'email con il link ricevuto) usa l'app senza approvazione del prof | E3, E18 | M | Registrati (/register), verifica dell'email (Fortify), scelta della classe (/richiesta-accesso), middleware EnsureUserIsApproved |
+| R1 | La pagina di accesso offre il pulsante "Accedi con Google"; email e password solo per l'"Accesso demo" con gli account di prova | E2 | M | pagina di login: pulsante "Accedi con Google" (Laravel Socialite; disattivato con spiegazione se mancano le chiavi), riquadro "Accesso demo" (FortifyServiceProvider) |
+| R2 | Solo gli account Google della scuola (@donboscosandona.it) possono entrare; gli altri vengono rifiutati subito | E3 | M | GoogleLoginController (controllo del dominio) |
+| R3 | Al primo accesso l'allievo sceglie la sua classe (4B o IFTS); il prof la conferma o la corregge | E3, E5 | M | scelta della classe (/richiesta-accesso) e Amministrazione → Utenti → "Classe, ruolo e permessi" (solo il prof) |
+| R4 | Chi entra con Google la prima volta sceglie la classe e usa subito l'app, senza approvazione del prof | E3, E18 | M | scelta della classe (/richiesta-accesso), middleware EnsureUserIsApproved |
 | R5 | L'admin può creare i trimestri (nome, data di inizio, data di fine) | E5 | M | Amministrazione → Trimestri e orari (/admin/trimestri) |
 | R6 | Per ogni trimestre l'admin definisce le pause di ciascuna classe (giorno della settimana, ora di inizio, ora di fine) | E5 | M | Trimestri e orari → Pause: settimana per classe, aggiunta su più giorni insieme |
 | R7 | L'admin può modificare le pause da una pagina semplice, senza toccare il codice | E5, E4 | M | Pause: modifica/eliminazione con un clic, turni numerati da soli, copia orario da un altro trimestre |
@@ -122,9 +122,9 @@ Ci sono nell'app ma non vengono dalle interviste: servono a sviluppare, presenta
 | Funzione | Dove |
 |---|---|
 | Slide e copione della presentazione | /slide, /copione (anche slide.pdf e copione.pdf) |
-| Passkey e autenticazione a due fattori (già nello starter kit Livewire) | Impostazioni → Sicurezza |
-| Conferma dell'email per chi si registra con email e password | Fortify (emailVerification), dall'08/12 |
+| Passkey (già nello starter kit Livewire; l'autenticazione a due fattori è stata tolta l'08/12) | Impostazioni → Sicurezza |
+| Accesso demo con email e password solo per gli account di prova @quest.test | pagina di login, FortifyServiceProvider |
 | Motivo dell'annullamento di una prenotazione mostrato a chi l'aveva fatta | campo bookings.cancel_reason |
 | Un secondo amministratore negli utenti di prova | admin@quest.test (seeder) |
-| Quando Google si collega a un account registrato a mano, la vecchia password non vale più | GoogleLoginController |
+| Quando Google si collega a un account che aveva una password, la vecchia password non vale più | GoogleLoginController |
 | Controlli automatici a ogni push: stile (Pint), analisi statica (PHPStan) e test | GitHub Actions (.github/workflows/tests.yml) |

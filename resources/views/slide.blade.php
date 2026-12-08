@@ -146,7 +146,7 @@
             <h2 class="{{ $title }}">Prenoti il visore in tre tocchi, dal telefono.</h2>
             <ol class="mt-8 space-y-3">
                 @foreach ([
-                    ['Entra', 'Con Google o con l\'email della scuola, confermata dal link. Scegli la classe e sei dentro.', 'bg-lime text-black'],
+                    ['Entra', 'Con l\'account Google della scuola. Scegli la classe e sei dentro.', 'bg-lime text-black'],
                     ['Scegli', 'Il giorno, la pausa e il visore libero. Vedi subito cosa è occupato.', 'bg-grape text-white'],
                     ['Gioca', 'Prendi il visore con il tuo numero. A fine pausa tocca a un altro.', 'bg-white text-black'],
                 ] as [$step, $text, $chip])

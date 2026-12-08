@@ -8,7 +8,7 @@ Progetto di **Vasile Negru** e **Filippo Marcon**, associazione no profit 9dream
 
 | Chi | Cosa |
 |---|---|
-| Allievi (4B e IFTS) | Entrano con Google, oppure si registrano con l'email della scuola scegliendo la classe ed entrano dopo aver confermato l'email (niente approvazione del prof) · prenotano un visore per una pausa (anche al volo dalla dashboard) · chiedono un prestito a casa per una sera · propongono e votano nuove app · segnalano un problema su un visore |
+| Allievi (4B e IFTS) | Entrano con "Accedi con Google" (account della scuola) e al primo accesso scelgono la classe, senza approvazione del prof · prenotano un visore per una pausa (anche al volo dalla dashboard) · chiedono un prestito a casa per una sera · propongono e votano nuove app · segnalano un problema su un visore |
 | Prof (admin) | Conferma o corregge la classe degli allievi · elimina i profili · nomina dei subadmin scegliendo i loro permessi · gestisce trimestri, orari delle pause e giorni di chiusura · pubblica un avviso per tutti · approva i prestiti, segna le riconsegne e sblocca chi è in ritardo · segna i visori guasti e quelli caricati e puliti · vede le prenotazioni di tutti e le può annullare · vede statistiche ed esporta prenotazioni e prestiti |
 | In aula | La pagina pubblica **/adesso** (senza login e senza nomi) mostra in tempo reale i visori liberi e occupati, da proiettare sulla lavagna |
 
@@ -107,9 +107,12 @@ Aprendo **http://localhost:8000** con Chrome o Edge compare l'icona "Installa" n
 
 ## Utenti di prova
 
-Nella pagina di accesso usare il modulo con email e password: senza le chiavi Google è già aperto
-(**"Hai già un account? Accedi"**); con Google attivo si apre toccando **"Accesso con email e password"**.
-La password di tutti è `password`. Gli utenti di prova hanno l'email già confermata.
+Nella pagina di accesso usare il riquadro **"Accesso demo"**: senza le chiavi Google è già aperto, con Google attivo
+si apre toccandolo. La password di tutti è `password`.
+
+L'accesso con email e password funziona **solo per questi account di prova** (dominio `@quest.test`, impostabile con
+`QUEST_DEMO_DOMAIN`): serve a mostrare l'app alla presentazione. Gli allievi e il prof veri entrano solo con
+"Accedi con Google"; un'email della scuola inserita nell'accesso demo viene respinta con un messaggio che rimanda a Google.
 
 | Email | Ruolo | Da provare |
 |---|---|---|
@@ -126,8 +129,8 @@ La password di tutti è `password`. Gli utenti di prova hanno l'email già confe
 
 ## Accedi con Google (facoltativo)
 
-Senza queste chiavi il pulsante "Accedi con Google" **non compare** nella pagina di accesso: si entra con email e password
-(utenti di prova) oppure ci si registra con "Registrati".
+Senza queste chiavi il pulsante "Accedi con Google" compare **disattivato**, con la scritta che spiega cosa manca
+(`GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` nel `.env`): si può comunque mostrare l'app con l'accesso demo.
 
 1. Su **console.cloud.google.com** creare un progetto, poi in *API e servizi*:
    - **Schermata consenso OAuth**: tipo *Interno* (solo account della scuola) oppure *Esterno* aggiungendo gli utenti di prova;
@@ -141,7 +144,8 @@ Senza queste chiavi il pulsante "Accedi con Google" **non compare** nella pagina
    ```
 
 Solo gli account `@donboscosandona.it` possono entrare: al primo accesso l'allievo sceglie la classe e usa subito l'app
-(con Google l'email è già confermata). Le email in `QUEST_ADMIN_EMAILS` diventano admin **solo entrando con Google** (che dimostra di chi è l'email); con "Registrati" si è sempre studenti. L'email non si cambia dal profilo.
+(con Google l'email è già confermata). Le email in `QUEST_ADMIN_EMAILS` diventano admin entrando con Google. L'email non si cambia dal profilo.
+Non ci sono registrazione con email e password, "password dimenticata" né autenticazione a due fattori (tolte l'08/12).
 
 ## Le variabili del file `.env`
 
@@ -151,20 +155,14 @@ Il file `.env.example` contiene già tutto quello che serve per provare l'app in
 |---|---|---|
 | `APP_URL` | Indirizzo dell'app (link nelle email) | `http://localhost:8000` |
 | `DB_CONNECTION` | Database | `sqlite` (file `database/database.sqlite`) |
-| `MAIL_MAILER` | Invio delle email | `log`: le email (es. il link di conferma di chi si registra) finiscono in `storage/logs/laravel.log` |
+| `MAIL_MAILER` | Invio delle email | `log`: le email finiscono in `storage/logs/laravel.log` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Accedi con Google | vuote: il pulsante non compare |
 | `GOOGLE_REDIRECT_URI` | Indirizzo di ritorno da Google | `http://localhost:8000/auth/google/callback` |
 | `GOOGLE_HOSTED_DOMAIN`, `QUEST_SCHOOL_DOMAIN` | Dominio della scuola ammesso | `donboscosandona.it` |
 | `QUEST_ADMIN_EMAILS` | Email (separate da virgola) che entrando con Google diventano admin | vuota |
 | `QUEST_LESSONS_START`, `QUEST_LESSONS_END` | Orario delle lezioni: riconsegna e ritiro dei prestiti | `08:00`, `14:00` |
+| `QUEST_DEMO_DOMAIN` | Facoltativa: dominio degli account demo che possono entrare con email e password | `quest.test` se non c'è |
 | `DB_BUSY_TIMEOUT` | Facoltativa: millisecondi di attesa se il database SQLite è occupato | 5000 se non c'è |
-
-### Registrarsi con email e password
-
-"Registrati" accetta solo email `@donboscosandona.it` e chiede la classe. Dopo la registrazione arriva un'email con il
-link di conferma: finché non lo si apre, l'app mostra la pagina "Verifica l'email". Con `MAIL_MAILER=log` (nessun server
-di posta) il messaggio con il link si trova in fondo a `storage/logs/laravel.log`: basta copiare il link nel browser.
-Per mandare email vere bisogna configurare `MAIL_MAILER=smtp` e i dati del server di posta.
 
 ## Test e controlli
 

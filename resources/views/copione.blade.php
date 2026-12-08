@@ -22,7 +22,7 @@
         ]],
         ['Vasile', '3 · La soluzione', 45, [
             'Con Quest basta il telefono, in tre passi.',
-            'Uno: entri. Con l\'account Google della scuola, oppure ti registri con l\'email della scuola e apri il link di conferma. Scegli la classe e sei dentro, senza aspettare il prof.',
+            'Uno: entri. Con l\'account Google della scuola: scegli la classe e sei dentro, senza aspettare il prof.',
             'Due: scegli il giorno, la pausa e un visore libero. Tre: giochi. Alla pausa dopo tocca a un altro.',
             'Filippo vi racconta cosa c\'è in più.',
         ]],
@@ -138,7 +138,7 @@
             <li><b>Perché SQLite?</b> È un solo file, non serve un server: l'app si installa su un altro PC in pochi minuti.</li>
             <li><b>Dove sono le regole delle prenotazioni?</b> In app/Services/BookingService.php: ogni regola è un controllo con il suo messaggio in italiano.</li>
             <li><b>Come si blocca chi non riporta il visore?</b> Ogni 5 minuti il comando quest:check-loans segna i prestiti scaduti come in ritardo e blocca l'allievo; solo il prof lo sblocca.</li>
-            <li><b>E se mi registro con email e password?</b> Si entra dopo aver aperto il link di conferma. Senza server di posta il link si trova in storage/logs/laravel.log.</li>
+            <li><b>Perché nella demo entrate con email e password?</b> È l'«Accesso demo»: funziona solo con gli account di prova @quest.test. Gli allievi e il prof veri entrano solo con Google; un'email della scuola lì viene respinta.</li>
             <li><b>Cosa vede un subadmin?</b> Solo le pagine dei permessi scelti dal prof: per esempio sara@quest.test gestisce visori, prestiti e utenti.</li>
             <li><b>Cos'è un middleware?</b> Un controllo che parte prima di aprire una pagina: il nostro manda a scegliere la classe chi non l'ha ancora scelta.</li>
             <li><b>Perché un branch per funzione?</b> Ogni funzione si prova da sola e si unisce a main solo quando i test passano.</li>
