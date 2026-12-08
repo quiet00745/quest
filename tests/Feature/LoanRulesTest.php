@@ -66,10 +66,10 @@ class LoanRulesTest extends TestCase
         $loan = $this->loans->request($this->student(), $this->headset(1), $this->monday);
 
         $this->assertSame('in_attesa', $loan->status);
-        $this->assertSame('2026-12-01 08:00', $loan->due_at->format('Y-m-d H:i'));   // martedì all'inizio delle lezioni
+        $this->assertSame('2026-12-01 13:20', $loan->due_at->format('Y-m-d H:i'));   // martedì entro le 13:20
 
         // Il venerdì si riporta il lunedì.
-        $this->assertSame('2026-12-07 08:00', $this->loans->dueAt(CarbonImmutable::parse('2026-12-04'))->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-07 13:20', $this->loans->dueAt(CarbonImmutable::parse('2026-12-04'))->format('Y-m-d H:i'));
     }
 
     public function test_massimo_un_prestito_a_settimana(): void
@@ -133,14 +133,14 @@ class LoanRulesTest extends TestCase
         $loan = $this->loans->request($student, $this->headset(1), $this->monday);
         $this->loans->approve($prof, $loan);
 
-        // Il giorno della riconsegna, prima delle 8:00: avviso "oggi deve riportarlo".
-        $this->travelTo($this->monday->addDay()->setTime(7, 59));
+        // Il giorno della riconsegna, prima delle 13:20: avviso "oggi deve riportarlo".
+        $this->travelTo($this->monday->addDay()->setTime(13, 19));
         $this->assertTrue($loan->fresh()->isDueToday());
         $this->assertFalse($loan->fresh()->isOverdue());
         Livewire::actingAs($prof)->test('pages::admin.loans')->assertSee('Oggi deve riportarlo');
 
-        // Dopo le 8:00: avviso "non l'ha riportato", ma nessun blocco automatico.
-        $this->travelTo($this->monday->addDay()->setTime(8, 30));
+        // Dopo le 13:20: avviso "non l'ha riportato", ma nessun blocco automatico.
+        $this->travelTo($this->monday->addDay()->setTime(13, 30));
         $this->assertTrue($loan->fresh()->isOverdue());
         Livewire::actingAs($prof)->test('pages::admin.loans')->assertSee('doveva farlo')->assertSee('Non riportato');
         $this->assertSame('approvato', $loan->fresh()->status);
@@ -153,7 +153,7 @@ class LoanRulesTest extends TestCase
         $prof = User::factory()->create(['role' => 'admin']);
         $loan = $this->loans->request($student, $this->headset(1), $this->monday);
         $this->loans->approve($prof, $loan);
-        $this->travelTo($this->monday->addDay()->setTime(8, 30));
+        $this->travelTo($this->monday->addDay()->setTime(13, 30));
 
         Livewire::actingAs($prof)->test('pages::admin.loans')->call('notReturned', $loan->id);
 
@@ -167,7 +167,7 @@ class LoanRulesTest extends TestCase
         $prof = User::factory()->create(['role' => 'admin']);
         $loan = $this->loans->request($student, $this->headset(1), $this->monday);
         $this->loans->approve($prof, $loan);
-        $this->travelTo($this->monday->addDay()->setTime(8, 30));
+        $this->travelTo($this->monday->addDay()->setTime(13, 30));
 
         Livewire::actingAs($prof)->test('pages::admin.loans')->call('returned', $loan->id);
 

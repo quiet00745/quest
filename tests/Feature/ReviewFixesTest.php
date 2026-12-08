@@ -59,17 +59,17 @@ class ReviewFixesTest extends TestCase
         $loans = new LoanService;
 
         // 4B: ritiro venerdì → la 4B torna a scuola giovedì (lunedì–mercoledì non c'è).
-        $this->assertSame('2026-12-10 08:00', $loans->dueAt(CarbonImmutable::parse('2026-12-04'), '4B')->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-10 13:20', $loans->dueAt(CarbonImmutable::parse('2026-12-04'), '4B')->format('Y-m-d H:i'));
         // IFTS: ritiro mercoledì → lunedì dopo.
-        $this->assertSame('2026-12-07 08:00', $loans->dueAt(CarbonImmutable::parse('2026-12-02'), 'IFTS')->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-07 13:20', $loans->dueAt(CarbonImmutable::parse('2026-12-02'), 'IFTS')->format('Y-m-d H:i'));
 
         // Un giorno di chiusura viene saltato.
         ClosureDay::create(['starts_on' => '2026-12-07', 'ends_on' => '2026-12-07', 'classe' => null, 'reason' => 'Ponte']);
-        $this->assertSame('2026-12-08 08:00', $loans->dueAt(CarbonImmutable::parse('2026-12-02'), 'IFTS')->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-08 13:20', $loans->dueAt(CarbonImmutable::parse('2026-12-02'), 'IFTS')->format('Y-m-d H:i'));
 
         // La richiesta salva proprio questa scadenza.
         $loan = $loans->request(User::factory()->create(['classe' => 'IFTS']), Headset::first(), CarbonImmutable::parse('2026-12-02'));
-        $this->assertSame('2026-12-08 08:00', $loan->due_at->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-08 13:20', $loan->due_at->format('Y-m-d H:i'));
     }
 
     public function test_dopo_una_riconsegna_in_ritardo_e_lo_sblocco_si_puo_chiedere_di_nuovo(): void

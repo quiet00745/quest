@@ -7,7 +7,7 @@
 --}}
 @php
     $lessonsEnd = config('quest.lessons_end');
-    $lessonsStart = config('quest.lessons_start');
+    $returnTime = config('quest.loan_return_time');
 
     // [chi parla, slide, secondi, paragrafi]
     $parts = [
@@ -28,7 +28,7 @@
         ]],
         ['Filippo', '4 · Perché Quest', 60, [
             'Quest non si ferma alle prenotazioni.',
-            "Il visore lo puoi portare a casa una sera a settimana, con l'ok del prof: lo ritiri alle {$lessonsEnd} e lo riporti all'inizio delle lezioni del giorno di scuola successivo della tua classe, alle {$lessonsStart}. Il giorno della riconsegna il prof vede un avviso e preme «Riportato bene» oppure «Non riportato»: decide lui, l'app non blocca nessuno da sola.",
+            "Il visore lo puoi portare a casa una sera a settimana, con l'ok del prof: lo ritiri alle {$lessonsEnd} e lo riporti entro le {$returnTime} del giorno di scuola successivo della tua classe. Il giorno della riconsegna il prof vede un avviso e preme «Riportato bene» oppure «Non riportato»: decide lui, l'app non blocca nessuno da sola.",
             'In aula la pagina Adesso mostra sul proiettore i visori liberi, senza nomi. Le app da comprare le propone e le vota la classe. Un problema su un visore si segnala con un tocco.',
             'E Quest si installa sul telefono come una vera app. Ma da dove vengono queste funzioni? Ve lo dice Vasile.',
         ]],
@@ -155,7 +155,7 @@
             <li><b>Dove sono le tabelle del database?</b> Nelle migrazioni in <code>database/migrations</code>: users, headsets, terms, breaks, bookings, loans, app_proposals, proposal_votes e le altre. I dati di prova sono nei seeder in <code>database/seeders</code>.</li>
             <li><b>Cosa succede quando prenoto un visore?</b> La pagina Prenota chiama <code>BookingService::book</code>. Dentro una transazione <code>ensureCanBook</code> controlla le regole una per una (account non bloccato, visore disponibile, classe giusta, giorno di chiusura, almeno 30 minuti prima, una sola prenotazione attiva, turno saltato, visore libero, non in prestito); alla prima violata lancia <code>BookingNotAllowed</code> con un messaggio in italiano.</li>
             <li><b>E se due persone cliccano insieme sullo stesso visore?</b> La transazione e un indice unico del database (<code>bookings_active_unique</code> su visore, pausa e data, solo per le prenotazioni non annullate) ne accettano una sola; all'altra si mostra «già prenotato». SQLite aspetta fino a 5 secondi (<code>busy_timeout</code>) invece di dare errore.</li>
-            <li><b>Come si calcola quando va riportato un visore?</b> <code>LoanService::dueAt</code>: il primo giorno di scuola della classe dopo il ritiro, saltando weekend e giorni di chiusura, all'inizio delle lezioni. Per l'IFTS (lun–mer) il mercoledì si riporta il lunedì dopo.</li>
+            <li><b>Come si calcola quando va riportato un visore?</b> <code>LoanService::dueAt</code>: il primo giorno di scuola della classe dopo il ritiro, saltando weekend e giorni di chiusura, entro le 13:20. Per l'IFTS (lun–mer) il mercoledì si riporta il lunedì dopo.</li>
             <li><b>Cos'è un servizio e perché non mettere le regole nella pagina?</b> Una classe PHP che contiene le regole in un posto solo: la pagina, la dashboard e i test usano lo stesso codice, quindi le regole non si possono dimenticare.</li>
             <li><b>Chi può vedere le pagine del prof?</b> Il metodo <code>User::hasPermission</code>: l'admin può tutto, il subadmin solo i permessi scelti dal prof (lista JSON in <code>users.permissions</code>). Le pagine controllano il permesso e rispondono 403 agli altri.</li>
             <li><b>Come funziona il login con Google?</b> <code>GoogleLoginController</code> usa Socialite: Google rimanda l'utente a <code>auth/google/callback</code>, l'app accetta solo email del dominio della scuola e al primo accesso fa scegliere la classe (middleware <code>EnsureUserIsApproved</code>). Le chiavi stanno solo nel <code>.env</code>.</li>

@@ -196,7 +196,7 @@ class LoanService
                 continue;
             }
 
-            return CarbonImmutable::parse($day->toDateString().' '.config('quest.lessons_start'));
+            return CarbonImmutable::parse($day->toDateString().' '.config('quest.loan_return_time'));
         }
 
         // Nessun giorno di scuola trovato (calendario non ancora inserito): il primo giorno feriale.
@@ -205,7 +205,7 @@ class LoanService
             $day = $day->addDay();
         }
 
-        return CarbonImmutable::parse($day->toDateString().' '.config('quest.lessons_start'));
+        return CarbonImmutable::parse($day->toDateString().' '.config('quest.loan_return_time'));
     }
 
     /**

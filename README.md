@@ -164,7 +164,7 @@ Il file `.env.example` contiene già tutto quello che serve per provare l'app in
 | `GOOGLE_REDIRECT_URI` | Indirizzo di ritorno da Google | `http://localhost:8000/auth/google/callback` |
 | `GOOGLE_HOSTED_DOMAIN`, `QUEST_SCHOOL_DOMAIN` | Dominio della scuola ammesso | `donboscosandona.it` |
 | `QUEST_ADMIN_EMAILS` | Email (separate da virgola) che entrando con Google diventano admin | vuota |
-| `QUEST_LESSONS_START`, `QUEST_LESSONS_END` | Orario delle lezioni: riconsegna e ritiro dei prestiti | `08:00`, `14:00` |
+| `QUEST_LOAN_RETURN_TIME`, `QUEST_LESSONS_END` | Prestiti a casa: ora di riconsegna (il giorno di scuola dopo) e ora di ritiro (fine lezioni) | `13:20`, `14:00` |
 | `QUEST_DEMO_DOMAIN` | Facoltativa: dominio degli account demo che possono entrare con email e password | `quest.test` se non c'è |
 | `DB_BUSY_TIMEOUT` | Facoltativa: millisecondi di attesa se il database SQLite è occupato | 5000 se non c'è |
 

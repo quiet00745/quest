@@ -51,7 +51,7 @@
 | Ruoli | admin = prof; il prof può nominare allievi "subadmin" e sceglie lui quali permessi dare a ciascuno | admin = gli autori; referente per classe |
 | Proposte di app | modulo (nome, link, prezzo, motivo), voto degli allievi, stato deciso dall'admin | — |
 | Visori | l'admin può segnare un visore come non disponibile | — |
-| Prestito a casa: orari | ritiro a fine lezioni, riconsegna entro l'inizio delle lezioni del giorno di scuola successivo **della propria classe** (per esempio per la 4B, che è a scuola giovedì e venerdì, dal venerdì al giovedì dopo); si saltano weekend e giorni di chiusura | ammesso anche il sabato |
+| Prestito a casa: orari | ritiro a fine lezioni, riconsegna entro le 13:20 del giorno di scuola successivo **della propria classe** (per esempio per la 4B, che è a scuola giovedì e venerdì, dal venerdì al giovedì dopo); si saltano weekend e giorni di chiusura | ammesso anche il sabato |
 | Prestito a casa: regole | richiesta dell'allievo approvata dall'admin (o subadmin con permesso); max 1 prestito a settimana | automatico; nessun limite |
 | Grafica | (30/11) pagina originale in stile "pagina prodotto Apple" (sfondo scuro, titoli grandi, animazioni allo scroll) applicata a tutta l'app; niente logo, testi o layout copiati da Apple → **(01/12) nuovo aspetto** deciso dagli autori: nero con accento lime e viola, pannelli di vetro, titoli con il carattere Unbounded, visori 3D al posto delle foto (vedi CLAUDE.md, "Design") | copia identica del sito Apple (non permessa: marchi e copyright) |
 | Modello 3D | file .glb con licenza libera (Creative Commons) trovato dagli autori, mostrato con model-viewer, con i crediti dell'autore | modello creato in codice; nessun 3D |
@@ -87,7 +87,7 @@ Priorità: **M** = indispensabile (deve funzionare alla demo), **S** = important
 | R20 | L'admin cambia lo stato di una proposta (in attesa, approvata, acquistata, rifiutata) | E10 | S | Proposte di app: pulsanti di stato visibili solo a chi ha "gestire_proposte" |
 | R21 | L'admin può segnare un visore come non disponibile: non è più prenotabile e le sue prenotazioni future vengono annullate con un avviso | E11 | S | Amministrazione → Visori (/admin/visori): \"Non disponibile\" con motivo (Headset::markUnavailable), avviso nella pagina Prenota |
 | R22 | Messaggi d'errore chiari in italiano per ogni regola violata (visore occupato, limite raggiunto, troppo tardi, input non valido) | E4 | M | messaggi di BookingNotAllowed mostrati come notifica nella pagina Prenota |
-| R23 | L'allievo può chiedere di portare a casa un visore libero: ritiro a fine lezioni, riconsegna entro l'inizio delle lezioni del giorno di scuola successivo | E12 | S | pagina Prestito a casa (/prestito): scelta della sera e del visore (LoanService::request) |
+| R23 | L'allievo può chiedere di portare a casa un visore libero: ritiro a fine lezioni, riconsegna entro le 13:20 del giorno di scuola successivo | E12 | S | pagina Prestito a casa (/prestito): scelta della sera e del visore (LoanService::request) |
 | R24 | La richiesta di prestito resta "in attesa" finché l'admin (o un subadmin con permesso) non la approva o la rifiuta | E12, E8 | S | Amministrazione → Prestiti (/admin/prestiti): Approva / Rifiuta |
 | R25 | Un allievo può avere al massimo 1 prestito a casa a settimana | E6, E12 | S | LoanService::request (max 1 prestito a settimana) |
 | R26 | Durante il prestito (dal ritiro alla riconsegna) il visore non è prenotabile per le pause | E12 | S | BookingService::isOnLoan (visore "In prestito" nella griglia) |

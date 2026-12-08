@@ -122,7 +122,7 @@ new #[Title('Prestito a casa')] class extends Component {
 <div class="mx-auto w-full max-w-4xl space-y-8">
     <x-page-header eyebrow="Una sera con il visore" title="Prestito a casa">
         <x-slot:description>
-            Ritiri il visore a fine lezioni ({{ config('quest.lessons_end') }}) e lo riporti all'inizio delle lezioni del giorno di scuola dopo ({{ config('quest.lessons_start') }}).
+            Ritiri il visore a fine lezioni ({{ config('quest.lessons_end') }}) e lo riporti entro le {{ config('quest.loan_return_time') }} del giorno di scuola dopo.
             Massimo un prestito a settimana. <span class="text-red-400">Chi non lo riporta in tempo viene bloccato.</span>
         </x-slot:description>
     </x-page-header>
