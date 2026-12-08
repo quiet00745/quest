@@ -42,7 +42,7 @@ class SmokeTest extends TestCase
         $headset = Headset::first();
 
         $public = ['/', '/adesso', '/slide', '/copione', '/up'];
-        $guestOnly = ['/login', '/register', '/forgot-password'];
+        $guestOnly = ['/login'];
         $student = ['/dashboard', '/prenota', '/prestito', '/proposte', '/segnala', '/settings/profile', '/settings/appearance'];
         $admin = [
             'gestire_utenti' => ['/admin/utenti'],

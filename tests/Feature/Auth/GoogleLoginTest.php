@@ -36,14 +36,18 @@ class GoogleLoginTest extends TestCase
         $this->get(route('google.redirect'))->assertRedirectContains('accounts.google.com');
     }
 
-    public function test_senza_chiavi_google_il_pulsante_non_compare_e_si_entra_con_email(): void
+    public function test_senza_chiavi_google_il_pulsante_c_e_ma_e_disattivato_e_spiega_cosa_manca(): void
     {
         config(['services.google.client_id' => null, 'services.google.client_secret' => null]);
 
+        // Il pulsante si vede sempre (disattivato, senza link) e resta disponibile l'accesso demo.
         $this->get(route('login'))
             ->assertOk()
-            ->assertDontSee('data-test="google-login-button"', false)
-            ->assertSee('Hai già un account? Accedi')
+            ->assertSee('data-test="google-login-button"', false)
+            ->assertSee('aria-disabled="true"', false)
+            ->assertDontSee(route('google.redirect'), false)
+            ->assertSee('GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET')
+            ->assertSee('Accesso demo')
             ->assertSee('data-test="login-button"', false);
 
         // Anche aprendo l'indirizzo a mano non si finisce su una pagina di errore.
@@ -56,7 +60,11 @@ class GoogleLoginTest extends TestCase
     {
         config(['services.google.client_id' => 'test', 'services.google.client_secret' => 'test']);
 
-        $this->get(route('login'))->assertSee('data-test="google-login-button"', false);
+        // Con le chiavi è un link vero che avvia il flusso OAuth.
+        $this->get(route('login'))
+            ->assertSee('data-test="google-login-button"', false)
+            ->assertSee('href="'.route('google.redirect').'"', false)
+            ->assertDontSee('aria-disabled="true"', false);
     }
 
     public function test_un_account_della_scuola_entra_subito_dopo_aver_scelto_la_classe(): void
@@ -126,15 +134,15 @@ class GoogleLoginTest extends TestCase
         $this->assertSame('approvato', $user->status);
     }
 
-    public function test_se_qualcuno_si_era_registrato_con_l_email_del_prof_google_gli_toglie_l_account(): void
+    public function test_se_c_era_un_account_con_password_con_l_email_del_prof_google_gli_toglie_l_account(): void
     {
         config(['quest.admin_emails' => ['prof.vero@donboscosandona.it']]);
-        // Un furbo si registra con l'email del prof e una sua password.
-        $this->post(route('register.store'), [
+        // Un account con l'email del prof e una password di qualcun altro (oggi non si può più registrare,
+        // ma resta il caso di un account creato prima dell'08/12).
+        User::factory()->create([
             'name' => 'Furbo', 'email' => 'prof.vero@donboscosandona.it', 'classe' => '4B',
-            'password' => 'password-del-furbo', 'password_confirmation' => 'password-del-furbo',
+            'password' => 'password-del-furbo', 'google_id' => null,
         ]);
-        $this->post(route('logout'));
 
         // Il prof vero entra con Google: l'account diventa suo e admin, la password del furbo non vale più.
         $this->fakeGoogle('prof.vero@donboscosandona.it', 'google-prof');

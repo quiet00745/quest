@@ -116,7 +116,6 @@ return [
 
     'limiters' => [
         'login' => 'login',
-        'two-factor' => 'two-factor',
         'passkeys' => 'passkeys',
     ],
 
@@ -161,14 +160,10 @@ return [
     */
 
     'features' => [
-        Features::registration(),  // riattivata il 01/12: email della scuola e classe; si entra dopo aver confermato l'email (08/12)
-        Features::resetPasswords(),
+        // 08/12 (revisione del login): gli utenti veri entrano solo con Google. Email e password restano
+        // SOLO per gli account demo @quest.test (vedi FortifyServiceProvider::authenticateUsing), quindi
+        // niente registrazione, niente "password dimenticata" e niente autenticazione a due fattori.
         Features::emailVerification(),
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-            // 'window' => 0
-        ]),
         Features::passkeys([
             'confirmPassword' => true,
         ]),

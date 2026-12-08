@@ -16,7 +16,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
-use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
@@ -24,9 +23,6 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property CarbonInterface|null $email_verified_at
  * @property string $password
- * @property string|null $two_factor_secret
- * @property string|null $two_factor_recovery_codes
- * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -38,11 +34,11 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $status 'approvato' per tutti (dal 01/12 non c'è più l'approvazione del prof; prima anche 'in_attesa' e 'rifiutato')
  */
 #[Fillable(['name', 'email', 'password', 'google_id', 'classe', 'role', 'status', 'permissions', 'blocked_at'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, PasskeyAuthenticatable;
 
     /** Le classi che possono usare l'app. */
     public const CLASSI = ['4B', 'IFTS'];
@@ -87,6 +83,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      * Un allievo entrato con Google la prima volta non ha ancora la classe:
      * prima di usare l'app deve sceglierla (il prof non ha classe e non deve sceglierla).
      */
+    /**
+     * Entra con "Accedi con Google" (non ha una password che conosce): per confermare l'identità
+     * si usa una nuova autenticazione con Google invece della password. Gli account demo no.
+     */
+    public function signsInWithGoogle(): bool
+    {
+        return $this->google_id !== null;
+    }
+
     public function needsClasse(): bool
     {
         return ! $this->isAdmin() && $this->classe === null;

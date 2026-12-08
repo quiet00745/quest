@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 {{--
-    Pagine di accesso (login, registrazione, scelta della classe, password...) in stile vetro (02/12):
+    Pagine di accesso (login con Google e accesso demo, scelta della classe, conferma della password) in stile vetro (02/12):
     a sinistra una "finestra" arrotondata con il visore 3D grande, il titolo sottile e due etichette di vetro;
     a destra il modulo in una scheda di vetro. Sul telefono la finestra diventa una fascia in alto.
 --}}
@@ -46,7 +46,7 @@
                     {{ $slot }}
                 </div>
                 <div class="pointer-events-none absolute -top-4 -right-1 rotate-6 rounded-[1.4rem] rounded-bl-md bg-grape px-4 py-2 font-marker text-base text-white shadow-xl">
-                    {{ request()->routeIs("register") ? "Benvenuto!" : "Bentornato!" }}
+                    Bentornato!
                 </div>
             </section>
         </div>
