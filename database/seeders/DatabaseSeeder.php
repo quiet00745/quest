@@ -25,6 +25,8 @@ class DatabaseSeeder extends Seeder
             BookingSeeder::class,
             LoanSeeder::class,
             AppProposalSeeder::class,
+            HeadsetReportSeeder::class,
+            NoticeSeeder::class,
         ]);
     }
 }
