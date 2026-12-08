@@ -327,8 +327,9 @@ new #[Title('Dashboard')] class extends Component {
             {{-- "Orizzonte" di luce lime dietro al visore --}}
             <div class="pointer-events-none absolute right-[-15%] bottom-[-45%] h-[80%] w-[80%] rounded-[100%] bg-lime/15 blur-3xl" aria-hidden="true"></div>
 
-            <div class="relative grid items-center gap-4 md:grid-cols-[1.1fr_1fr]">
-                <div>
+            {{-- grid-cols-1 + min-w-0: sul telefono la scheda della prenotazione non deve uscire dal riquadro (il testo lungo è "truncate") --}}
+            <div class="relative grid grid-cols-1 items-center gap-4 md:grid-cols-[1.1fr_1fr]">
+                <div class="min-w-0">
                     <span class="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-white">
                         <flux:icon.calendar class="size-3.5" />
                         {{ ucfirst(now()->locale('it')->isoFormat('dddd D MMMM')) }}
@@ -345,7 +346,7 @@ new #[Title('Dashboard')] class extends Component {
                             <x-headset-number :headset="$booking->headset" size="lg" />
                             <div class="min-w-0">
                                 <p class="text-xs font-medium text-white/50">La tua prossima prenotazione</p>
-                                <p class="truncate text-lg font-semibold text-white">{{ $booking->headset->label() }} · {{ $day }}</p>
+                                <p class="text-lg font-semibold text-white">{{ $booking->headset->label() }} · {{ $day }}</p>
                                 <p class="text-sm text-white/70">
                                     {{ $booking->schoolBreak->position }}ª pausa · <span class="font-mono">{{ $booking->schoolBreak->timeRange() }}</span>
                                 </p>

@@ -40,7 +40,7 @@
             'Il segreto è semplice: le regole le controlla l\'app, non una persona.',
             'Ogni classe vede solo i suoi giorni di scuola. Si prenota nei prossimi sei giorni di scuola, una prenotazione alla volta, e dopo aver giocato si salta un turno: così tocca a tutti.',
             'Si prenota e si annulla fino a trenta minuti prima. Se c\'è una gita, il prof chiude il giorno.',
-            'Ogni regola è provata da più di centocinquanta test automatici. Ma è meglio vederla.',
+            'Ogni regola è provata da più di centoquaranta test automatici. Ma è meglio vederla.',
         ]],
         ['Vasile', '7 · Demo: l\'allievo', 90, [
             '[Filippo è alla tastiera sul PC, Vasile racconta. Prima di iniziare: php artisan migrate:fresh --seed. Password degli account di prova: password.]',
@@ -64,7 +64,7 @@
             'Le decisioni le abbiamo prese noi: Claude proponeva, noi sceglievamo e controllavamo nel browser e con i test. Ogni prompt è in prompt.md.',
         ]],
         ['Filippo', '9 · Come l\'abbiamo costruita', 30, [
-            'Su GitHub: un branch per ogni funzione, un commit per ogni passo, più di centosettanta commit.',
+            'Su GitHub: un branch per ogni funzione, un commit per ogni passo, più di centottanta commit.',
             'Il repository è condiviso con il prof, e il .env non è mai stato caricato.',
         ]],
         ['Vasile', '10 · Chiusura', 15, [
