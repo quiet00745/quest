@@ -11,13 +11,17 @@ use Livewire\Component;
 /**
  * Admin: gestione degli utenti.
  *  - Elenco di tutti gli iscritti (dal 01/12 si entra subito, senza approvazione del prof).
- *  - Solo il prof: rendere un allievo subadmin e scegliere i suoi permessi (R17),
+ *  - Solo il prof: confermare o correggere la classe scelta dall'allievo (R3),
+ *    rendere un allievo subadmin e scegliere i suoi permessi (R17),
  *    sbloccare chi è stato bloccato per un prestito in ritardo (R30),
  *    eliminare il profilo di un allievo o di un subadmin (R40).
  */
 new #[Title('Utenti')] class extends Component {
-    /** Utente di cui il prof sta modificando ruolo e permessi. */
+    /** Utente di cui il prof sta modificando classe, ruolo e permessi. */
     public ?int $editingId = null;
+
+    /** Classe dell'utente in modifica (R3: il prof la conferma o la corregge). */
+    public string $classe = '';
 
     public string $role = 'studente';
 
@@ -39,6 +43,7 @@ new #[Title('Utenti')] class extends Component {
         $this->authorizeProf();
         $user = User::findOrFail($id);
         $this->editingId = $user->id;
+        $this->classe = $user->classe ?? '';
         $this->role = $user->role === 'subadmin' ? 'subadmin' : 'studente';
         $this->permissions = $user->permissions ?? [];
     }
@@ -51,14 +56,25 @@ new #[Title('Utenti')] class extends Component {
             return;
         }
 
-        $permissions = array_values(array_intersect($this->permissions, array_keys(User::PERMISSIONS)));
+        // Allievi e subadmin hanno sempre una classe: si accettano solo quelle vere (4B, IFTS).
+        $this->validate(
+            ['classe' => ['required', 'in:'.implode(',', User::CLASSI)]],
+            ['classe.required' => 'Scegli la classe.', 'classe.in' => 'Classe non valida.'],
+        );
+
+        // Solo stringhe tra i permessi esistenti (dal browser potrebbe arrivare altro).
+        $permissions = array_values(array_intersect(
+            array_filter($this->permissions, 'is_string'),
+            array_keys(User::PERMISSIONS),
+        ));
         $user->update([
+            'classe' => $this->classe,
             'role' => $this->role === 'subadmin' ? 'subadmin' : 'studente',
             'permissions' => $this->role === 'subadmin' ? $permissions : null,
         ]);
 
-        Flux::toast(variant: 'success', text: "Ruolo di {$user->name} aggiornato.");
-        $this->reset('editingId', 'role', 'permissions');
+        Flux::toast(variant: 'success', text: "Classe e ruolo di {$user->name} aggiornati.");
+        $this->reset('editingId', 'classe', 'role', 'permissions');
     }
 
     public function unblock(int $id): void
@@ -105,7 +121,7 @@ new #[Title('Utenti')] class extends Component {
 }; ?>
 
 <div class="mx-auto w-full max-w-4xl space-y-8">
-    <x-page-header eyebrow="Amministrazione" title="Utenti" description="Tutti gli iscritti a Quest. Chi si registra entra subito: qui scegli i subadmin, sblocchi chi è in ritardo ed elimini i profili." />
+    <x-page-header eyebrow="Amministrazione" title="Utenti" description="Tutti gli iscritti a Quest. Chi si registra entra subito: qui confermi o correggi la classe, scegli i subadmin, sblocchi chi è in ritardo ed elimini i profili." />
 
     {{-- Utenti attivi --}}
     <section class="space-y-3">
@@ -137,7 +153,7 @@ new #[Title('Utenti')] class extends Component {
                                 @if ($user->isBlocked())
                                     <flux:button size="sm" variant="primary" wire:click="unblock({{ $user->id }})" wire:confirm="Sbloccare {{ $user->name }}?">Sblocca</flux:button>
                                 @endif
-                                <flux:button size="sm" wire:click="edit({{ $user->id }})">Ruolo e permessi</flux:button>
+                                <flux:button size="sm" wire:click="edit({{ $user->id }})">Classe, ruolo e permessi</flux:button>
                                 <flux:button size="sm" variant="danger" icon="trash"
                                     wire:click="deleteUser({{ $user->id }})"
                                     wire:confirm="Eliminare il profilo di {{ $user->name }}? Verranno cancellate anche le sue prenotazioni, i prestiti e le proposte. Non si può annullare.">
@@ -149,6 +165,14 @@ new #[Title('Utenti')] class extends Component {
 
                     @if ($editingId === $user->id)
                         <form wire:submit="saveRole" class="mt-4 space-y-3 rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800/60">
+                            {{-- R3: la classe scelta dall'allievo, che il prof conferma o corregge --}}
+                            <div class="flex flex-wrap items-center gap-4 text-sm">
+                                <span class="font-medium text-zinc-700 dark:text-zinc-300">Classe</span>
+                                @foreach (\App\Models\User::CLASSI as $c)
+                                    <label class="flex items-center gap-2"><input type="radio" wire:model="classe" value="{{ $c }}"> {{ $c }}</label>
+                                @endforeach
+                                <flux:error name="classe" />
+                            </div>
                             <div class="flex gap-4 text-sm">
                                 <label class="flex items-center gap-2"><input type="radio" wire:model.live="role" value="studente"> Studente</label>
                                 <label class="flex items-center gap-2"><input type="radio" wire:model.live="role" value="subadmin"> Subadmin</label>
