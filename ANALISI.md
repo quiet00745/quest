@@ -7,8 +7,8 @@
 | F1 | Vasile Negru | allievo, utilizzatore dei visori | esperienza diretta | 30/11 | esigenze raccolte |
 | F2 | Filippo Marcon | allievo, utilizzatore dei visori | esperienza diretta | 30/11 | esigenze raccolte |
 | F3 | Prof. Andrea Ros | docente, committente e responsabile dei visori | chiesto a voce in classe | 30/11 – 01/12 | esigenze confermate |
-| F4 | Classe 4B | allievi, utilizzatori dei visori | chiesto a voce in classe | 30/11 – 01/12 | esigenze confermate |
-| F5 | Classe IFTS | allievi, utilizzatori dei visori | chiesto a voce in classe | 30/11 – 01/12 | esigenze confermate |
+| F4 | Classe 4B | allievi, utilizzatori dei visori | **non ascoltata** (precisazione degli autori, 08/12) | — | nessuna esigenza raccolta |
+| F5 | Classe IFTS | allievi, utilizzatori dei visori | **non ascoltata** (precisazione degli autori, 08/12) | — | nessuna esigenza raccolta |
 
 > **Da completare a cura degli autori (segnalato l'08/12).** Nella tabella delle esigenze ogni esigenza ha come fonte
 > "F1–F5" insieme. Se lo ricordate, indicate per ciascuna la fonte che l'ha espressa (per esempio un'esigenza venuta
@@ -51,13 +51,13 @@
 | Ruoli | admin = prof; il prof può nominare allievi "subadmin" e sceglie lui quali permessi dare a ciascuno | admin = gli autori; referente per classe |
 | Proposte di app | modulo (nome, link, prezzo, motivo), voto degli allievi, stato deciso dall'admin | — |
 | Visori | l'admin può segnare un visore come non disponibile | — |
-| Prestito a casa: orari | ritiro a fine lezioni, riconsegna entro l'inizio delle lezioni del giorno di scuola successivo **della propria classe** (per esempio per la 4B, che è a scuola giovedì e venerdì, dal venerdì al giovedì dopo); si saltano weekend e giorni di chiusura | ammesso anche il sabato |
+| Prestito a casa: orari | ritiro a fine lezioni, riconsegna entro le 13:20 del giorno di scuola successivo **della propria classe** (per esempio per la 4B, che è a scuola giovedì e venerdì, dal venerdì al giovedì dopo); si saltano weekend e giorni di chiusura | ammesso anche il sabato |
 | Prestito a casa: regole | richiesta dell'allievo approvata dall'admin (o subadmin con permesso); max 1 prestito a settimana | automatico; nessun limite |
 | Grafica | (30/11) pagina originale in stile "pagina prodotto Apple" (sfondo scuro, titoli grandi, animazioni allo scroll) applicata a tutta l'app; niente logo, testi o layout copiati da Apple → **(01/12) nuovo aspetto** deciso dagli autori: nero con accento lime e viola, pannelli di vetro, titoli con il carattere Unbounded, visori 3D al posto delle foto (vedi CLAUDE.md, "Design") | copia identica del sito Apple (non permessa: marchi e copyright) |
 | Modello 3D | file .glb con licenza libera (Creative Commons) trovato dagli autori, mostrato con model-viewer, con i crediti dell'autore | modello creato in codice; nessun 3D |
 | Nomi dei visori | "Quest 3 · 1"…"Quest 3 · 4" e "Quest 2", con un campo modello; (30/11) ogni visore ha il **numero** scritto sull'etichetta: si prenota "Visore 3" e si prende quello con il 3 | nomi liberi |
 | Funzioni in più (01/12) | dall'elenco di 20 proposte gli autori hanno scelto le n. 7, 8, 9, 10, 15, 16, 17, 18, 19; ricarica dopo ogni uso, pagina Adesso pubblica senza nomi, chiusure per tutti o per una classe, export CSV + pagina stampabile | le altre 11 proposte (catalogo app, commenti, valutazioni, diario, registro azioni…) |
-| Prestito a casa: ritardo | l'admin segna la riconsegna; se il visore non torna in tempo il prestito risulta "in ritardo" e l'allievo non può più prenotare nessun visore | solo segnalazione |
+| Prestito a casa: ritardo | ~~blocco automatico allo scadere dell'orario~~ → **(08/12) niente è automatico**: il giorno della riconsegna il prof vede un avviso ("oggi deve riportarlo", "non l'ha riportato") e preme "Riportato bene" oppure "Non riportato"; con "Non riportato" il prestito risulta "in ritardo" e l'allievo non può più prenotare | blocco automatico; solo segnalazione |
 
 ## 4. Requisiti
 
@@ -87,12 +87,12 @@ Priorità: **M** = indispensabile (deve funzionare alla demo), **S** = important
 | R20 | L'admin cambia lo stato di una proposta (in attesa, approvata, acquistata, rifiutata) | E10 | S | Proposte di app: pulsanti di stato visibili solo a chi ha "gestire_proposte" |
 | R21 | L'admin può segnare un visore come non disponibile: non è più prenotabile e le sue prenotazioni future vengono annullate con un avviso | E11 | S | Amministrazione → Visori (/admin/visori): \"Non disponibile\" con motivo (Headset::markUnavailable), avviso nella pagina Prenota |
 | R22 | Messaggi d'errore chiari in italiano per ogni regola violata (visore occupato, limite raggiunto, troppo tardi, input non valido) | E4 | M | messaggi di BookingNotAllowed mostrati come notifica nella pagina Prenota |
-| R23 | L'allievo può chiedere di portare a casa un visore libero: ritiro a fine lezioni, riconsegna entro l'inizio delle lezioni del giorno di scuola successivo | E12 | S | pagina Prestito a casa (/prestito): scelta della sera e del visore (LoanService::request) |
+| R23 | L'allievo può chiedere di portare a casa un visore libero: ritiro a fine lezioni, riconsegna entro le 13:20 del giorno di scuola successivo | E12 | S | pagina Prestito a casa (/prestito): scelta della sera e del visore (LoanService::request) |
 | R24 | La richiesta di prestito resta "in attesa" finché l'admin (o un subadmin con permesso) non la approva o la rifiuta | E12, E8 | S | Amministrazione → Prestiti (/admin/prestiti): Approva / Rifiuta |
 | R25 | Un allievo può avere al massimo 1 prestito a casa a settimana | E6, E12 | S | LoanService::request (max 1 prestito a settimana) |
 | R26 | Durante il prestito (dal ritiro alla riconsegna) il visore non è prenotabile per le pause | E12 | S | BookingService::isOnLoan (visore "In prestito" nella griglia) |
-| R27 | L'admin segna il visore come riconsegnato; se scade l'orario di riconsegna il prestito diventa "in ritardo" | E13 | S | Amministrazione → Prestiti: "Riconsegnato"; comando quest:check-loans ogni 5 minuti |
-| R28 | Un allievo con un prestito in ritardo viene bloccato e non può più prenotare nessun visore; le sue prenotazioni future vengono annullate con il motivo | E13 | S | LoanService::markOverdue (prestito in ritardo → allievo bloccato), BookingService::cancelFutureBookingsOf |
+| R27 | Il giorno della riconsegna il prof vede un avviso ("oggi deve riportarlo" / "non l'ha riportato") e preme "Riportato bene" per chiudere il prestito (08/12: niente scatta in automatico) | E13 | S | Amministrazione → Prestiti: avvisi e pulsante "Riportato bene"; dashboard del prof: "Da riportare oggi" e "Non riportati" |
+| R28 | Se il visore non è tornato il prof preme "Non riportato": il prestito diventa "in ritardo", l'allievo viene bloccato e non può più prenotare, e le sue prenotazioni future vengono annullate con il motivo | E13 | S | LoanService::markNotReturned (pulsante "Non riportato" del prof), BookingService::cancelFutureBookingsOf |
 | R29 | Anche l'admin (prof) può prenotare un visore per una pausa e chiedere un prestito a casa | E14 | M | pagina Prenota: il prof sceglie la classe e prenota (BookingService) |
 | R30 | Solo l'admin (prof) ha un pulsante "Sblocca" per togliere il blocco a un allievo | E15 | S | Amministrazione → Utenti → pulsante "Sblocca" (solo il prof) |
 | R31 | Ogni visore ha un modello (Meta Quest 3 o Meta Quest 2) e un numero, visibili nella griglia di prenotazione | E17 | S | campi headsets.model (quest3 / quest2) e headsets.number; nella app "Visore 1"…"Visore 5" |

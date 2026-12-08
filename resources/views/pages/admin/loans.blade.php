@@ -12,14 +12,10 @@ use Livewire\Component;
 
 /**
  * Admin: prestiti a casa (R24, R27). Il prof (o un subadmin con "approvare_prestiti")
- * approva o rifiuta le richieste e segna quando il visore torna.
+ * approva o rifiuta le richieste e, il giorno della riconsegna, preme "Riportato bene" o "Non riportato".
+ * L'app non blocca nessuno da sola: mostra solo gli avvisi ("oggi deve riportarlo", "non l'ha riportato").
  */
 new #[Title('Prestiti')] class extends Component {
-    public function mount(LoanService $loans): void
-    {
-        $loans->markOverdue();
-    }
-
     private function list(array $statuses, bool $onlyOut = false): Collection
     {
         return Loan::with('user', 'headset')
@@ -68,12 +64,19 @@ new #[Title('Prestiti')] class extends Component {
     public function returned(int $id): void
     {
         app(LoanService::class)->markReturned(Loan::findOrFail($id));
-        Flux::toast(variant: 'success', text: 'Visore riconsegnato.');
+        Flux::toast(variant: 'success', text: 'Visore riportato bene.');
+    }
+
+    public function notReturned(int $id): void
+    {
+        $loan = Loan::with('user')->findOrFail($id);
+        app(LoanService::class)->markNotReturned($loan);
+        Flux::toast(variant: 'danger', text: "{$loan->user->name} è stato bloccato: lo sblocchi dalla pagina Utenti.");
     }
 }; ?>
 
 <div class="mx-auto w-full max-w-4xl space-y-8">
-    <x-page-header eyebrow="Amministrazione" title="Prestiti a casa" description="Approva le richieste e segna i visori riconsegnati. I prestiti scaduti diventano «in ritardo» e l'allievo viene bloccato in automatico." />
+    <x-page-header eyebrow="Amministrazione" title="Prestiti a casa" description="Approva le richieste e, il giorno della riconsegna, premi «Riportato bene» oppure «Non riportato». L'app ti avvisa quando un visore deve tornare oggi o non è tornato, ma non blocca nessuno da sola." />
 
     @foreach ([
         ['Richieste da approvare', $this->pending, 'pending'],
@@ -90,8 +93,9 @@ new #[Title('Prestiti')] class extends Component {
             @forelse ($loans as $loan)
                 <div wire:key="{{ $kind }}-{{ $loan->id }}" @class([
                     'flex flex-col gap-4 rounded-[1.75rem] p-5 ring-1 sm:flex-row sm:items-center sm:justify-between',
-                    'bg-red-500/10 ring-red-500/30' => $loan->status === 'in_ritardo',
-                    'bg-zinc-900/60 ring-white/10' => $loan->status !== 'in_ritardo',
+                    'bg-red-500/10 ring-red-500/30' => $loan->isLate(),
+                    'bg-amber-500/10 ring-amber-400/30' => $loan->isDueToday(),
+                    'bg-zinc-900/60 ring-white/10' => ! $loan->isLate() && ! $loan->isDueToday(),
                 ])>
                     <div>
                         <p class="font-semibold text-white">{{ $loan->user->name }} <span class="text-sm font-normal text-zinc-400">{{ $loan->user->classe }}</span></p>
@@ -100,7 +104,11 @@ new #[Title('Prestiti')] class extends Component {
                             {{ ucfirst($loan->pickup_date->locale('it')->isoFormat('ddd D MMM')) }} → {{ $loan->due_at->locale('it')->isoFormat('ddd D MMM HH:mm') }}
                         </p>
                         @if ($loan->status === 'in_ritardo')
-                            <p class="mt-1 text-sm font-medium text-red-300">In ritardo: l'allievo è bloccato.</p>
+                            <p class="mt-1 text-sm font-medium text-red-300">Segnato «non riportato»: l'allievo è bloccato.</p>
+                        @elseif ($loan->isOverdue())
+                            <p class="mt-1 text-sm font-medium text-red-300">Attenzione: non l'ha riportato (doveva farlo {{ $loan->due_at->locale('it')->isoFormat('ddd D MMM [alle] HH:mm') }}).</p>
+                        @elseif ($loan->isDueToday())
+                            <p class="mt-1 text-sm font-medium text-amber-300">Oggi deve riportarlo, entro le {{ $loan->due_at->format('H:i') }}.</p>
                         @endif
                     </div>
                     <div class="flex flex-wrap gap-2">
@@ -108,7 +116,10 @@ new #[Title('Prestiti')] class extends Component {
                             <flux:button size="sm" variant="primary" wire:click="approve({{ $loan->id }})">Approva</flux:button>
                             <flux:button size="sm" variant="danger" wire:click="reject({{ $loan->id }})" wire:confirm="Rifiutare la richiesta di {{ $loan->user->name }}?">Rifiuta</flux:button>
                         @else
-                            <flux:button size="sm" variant="primary" wire:click="returned({{ $loan->id }})" wire:confirm="{{ $loan->headset->label() }} è tornato?">Riconsegnato</flux:button>
+                            <flux:button size="sm" variant="primary" wire:click="returned({{ $loan->id }})" wire:confirm="{{ $loan->headset->label() }} è tornato bene?">Riportato bene</flux:button>
+                            @if ($loan->isOverdue())
+                                <flux:button size="sm" variant="danger" wire:click="notReturned({{ $loan->id }})" wire:confirm="Segnare che {{ $loan->user->name }} non ha riportato {{ $loan->headset->label() }}? L'allievo verrà bloccato.">Non riportato</flux:button>
+                            @endif
                         @endif
                     </div>
                 </div>

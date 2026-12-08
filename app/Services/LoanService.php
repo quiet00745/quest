@@ -15,8 +15,11 @@ use Illuminate\Support\Facades\DB;
  * Tutte le regole dei prestiti a casa (requisiti R23–R28).
  *
  * Ciclo di vita di un prestito:
- *   in_attesa → (il prof approva) → approvato → (il prof segna la riconsegna) → riconsegnato
- *            ↘ rifiutato                       ↘ (scade l'orario) → in_ritardo + allievo bloccato
+ *   in_attesa → (il prof approva) → approvato → (il prof preme "Riportato bene") → riconsegnato
+ *            ↘ rifiutato                       ↘ (il prof preme "Non riportato") → in_ritardo + allievo bloccato
+ *
+ * Niente è automatico (richiesta degli autori, 08/12): quando scade l'orario l'app non blocca nessuno,
+ * mostra solo un avviso al prof ("oggi deve riportarlo", "non l'ha riportato"). Decide il prof.
  *
  * Gli errori usano la stessa eccezione delle prenotazioni (BookingNotAllowed),
  * così le pagine mostrano i messaggi nello stesso modo.
@@ -136,7 +139,7 @@ class LoanService
     }
 
     /**
-     * R27: il visore è tornato. Se era in ritardo, l'allievo resta bloccato:
+     * R27: "Riportato bene", il visore è tornato. Se era già segnato in ritardo, l'allievo resta bloccato:
      * lo può sbloccare solo il prof (pulsante "Sblocca" nella pagina Utenti).
      */
     public function markReturned(Loan $loan): void
@@ -150,26 +153,20 @@ class LoanService
     }
 
     /**
-     * R27, R28: i prestiti approvati e scaduti diventano "in ritardo" e l'allievo viene bloccato.
-     * Lo esegue ogni 5 minuti il comando "quest:check-loans" e anche ogni apertura delle pagine dei prestiti.
-     *
-     * @return int quanti prestiti sono diventati in ritardo
+     * R27, R28: "Non riportato". Lo preme il prof quando il visore non è tornato: il prestito diventa
+     * "in ritardo", l'allievo viene bloccato e perde le prenotazioni future. Lo sblocca solo il prof.
      */
-    public function markOverdue(): int
+    public function markNotReturned(Loan $loan): void
     {
-        $overdue = Loan::with('user')
-            ->where('status', 'approvato')
-            ->whereNull('returned_at')
-            ->where('due_at', '<', now())
-            ->get();
+        if ($loan->status !== 'approvato' || $loan->returned_at !== null) {
+            return;
+        }
 
-        foreach ($overdue as $loan) {
+        DB::transaction(function () use ($loan) {
             $loan->update(['status' => 'in_ritardo']);
             $loan->user->update(['blocked_at' => $loan->user->blocked_at ?? now()]);
             app(BookingService::class)->cancelFutureBookingsOf($loan->user, 'Account bloccato: visore in prestito non riportato');
-        }
-
-        return $overdue->count();
+        });
     }
 
     /**
@@ -199,7 +196,7 @@ class LoanService
                 continue;
             }
 
-            return CarbonImmutable::parse($day->toDateString().' '.config('quest.lessons_start'));
+            return CarbonImmutable::parse($day->toDateString().' '.config('quest.loan_return_time'));
         }
 
         // Nessun giorno di scuola trovato (calendario non ancora inserito): il primo giorno feriale.
@@ -208,7 +205,7 @@ class LoanService
             $day = $day->addDay();
         }
 
-        return CarbonImmutable::parse($day->toDateString().' '.config('quest.lessons_start'));
+        return CarbonImmutable::parse($day->toDateString().' '.config('quest.loan_return_time'));
     }
 
     /**

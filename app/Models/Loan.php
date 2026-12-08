@@ -64,12 +64,31 @@ class Loan extends Model
     }
 
     /**
-     * Approvato, non ancora riconsegnato e scaduto: va segnato "in ritardo".
+     * Approvato, non ancora riconsegnato e scaduto: avviso "non l'ha riportato" (il prof decide cosa fare).
      */
     public function isOverdue(): bool
     {
         return $this->status === 'approvato'
             && $this->returned_at === null
             && $this->due_at->isPast();
+    }
+
+    /**
+     * Approvato, non ancora riconsegnato e da riportare oggi (l'orario non è ancora passato): avviso "oggi deve riportarlo".
+     */
+    public function isDueToday(): bool
+    {
+        return $this->status === 'approvato'
+            && $this->returned_at === null
+            && $this->due_at->isToday()
+            && $this->due_at->isFuture();
+    }
+
+    /**
+     * In ritardo per l'allievo: già segnato dal prof o scaduto senza riconsegna.
+     */
+    public function isLate(): bool
+    {
+        return $this->status === 'in_ritardo' || $this->isOverdue();
     }
 }

@@ -76,7 +76,7 @@ php artisan serve
 
 Poi aprire **http://localhost:8000**.
 
-Facoltativo, in un secondo terminale: `php artisan schedule:work` controlla ogni 5 minuti i prestiti scaduti (li segna "in ritardo" e blocca l'allievo). Lo stesso controllo parte anche quando si aprono le pagine dei prestiti.
+I prestiti non hanno controlli automatici: il giorno della riconsegna il prof vede gli avvisi in Amministrazione → Prestiti e preme "Riportato bene" oppure "Non riportato" (con il secondo l'allievo viene bloccato).
 
 Per ripartire da dati di prova puliti: `php artisan migrate:fresh --seed` (cancella tutti i dati).
 Le date dei dati di prova sono calcolate dal giorno in cui si lancia il seeder: conviene lanciarlo **durante un trimestre**
@@ -110,6 +110,8 @@ Aprendo **http://localhost:8000** con Chrome o Edge compare l'icona "Installa" n
 Nella pagina di accesso usare il riquadro **"Accesso demo"**: senza le chiavi Google è già aperto, con Google attivo
 si apre toccandolo. La password di tutti è `password`.
 
+**Senza comandi:** nella pagina di accesso i pulsanti «Entra come Filippo» e «Entra come il prof» fanno entrare con un tocco; se il database è vuoto creano da soli i dati di prova, e «Ripristina i dati demo» li rimette come nuovi (si spengono con `QUEST_DEMO_ENABLED=false` e non toccano mai un database con utenti veri).
+
 L'accesso con email e password funziona **solo per questi account di prova** (dominio `@quest.test`, impostabile con
 `QUEST_DEMO_DOMAIN`): serve a mostrare l'app alla presentazione. Gli allievi e il prof veri entrano solo con
 "Accedi con Google"; un'email della scuola inserita nell'accesso demo viene respinta con un messaggio che rimanda a Google.
@@ -119,13 +121,13 @@ L'accesso con email e password funziona **solo per questi account di prova** (do
 | `prof@quest.test` | Admin (prof) | Amministrazione: utenti, prestiti, visori, trimestri e orari |
 | `admin@quest.test` | Admin | Secondo amministratore, con gli stessi poteri del prof |
 | `sara@quest.test` | Subadmin (4B) | Vede solo le pagine admin per cui ha il permesso |
-| `luca@quest.test` | Studente 4B | Ha già una prenotazione attiva: non può prenotarne un'altra |
 | `giulia@quest.test` | Studente 4B | Ha una prenotazione attiva e un prestito già riconsegnato |
 | `marco@quest.test` | Studente 4B | Può prenotare subito, nei giorni della 4B (giovedì e venerdì), anche al volo dalla dashboard; ha una prenotazione annullata e una segnalazione aperta |
 | `elena@quest.test` | Studente 4B | Ha una prenotazione già passata, nello storico |
+| `filippo@quest.test` | Studente IFTS (allievo della demo) | Ha già una prenotazione attiva (visore 1): non può prenotarne un'altra; ha proposto l'app «Gioco di ritmo VR» |
 | `andrea@quest.test` | Studente IFTS | Vede solo i giorni dell'IFTS (lunedì–mercoledì); ha una prenotazione del visore n° 4 |
 | `chiara@quest.test` | Studente IFTS | Ha un prestito a casa in attesa di approvazione |
-| `davide@quest.test` | Studente IFTS | Bloccato: non ha riportato un visore (il prof lo può sbloccare) |
+| `davide@quest.test` | Studente IFTS | Non ha riportato il visore 3: il prof vede l'avviso e preme "Riportato bene" o "Non riportato" (con il secondo Davide è bloccato e il prof lo può sbloccare) |
 
 ## Accedi con Google (facoltativo)
 
@@ -162,7 +164,7 @@ Il file `.env.example` contiene già tutto quello che serve per provare l'app in
 | `GOOGLE_REDIRECT_URI` | Indirizzo di ritorno da Google | `http://localhost:8000/auth/google/callback` |
 | `GOOGLE_HOSTED_DOMAIN`, `QUEST_SCHOOL_DOMAIN` | Dominio della scuola ammesso | `donboscosandona.it` |
 | `QUEST_ADMIN_EMAILS` | Email (separate da virgola) che entrando con Google diventano admin | vuota |
-| `QUEST_LESSONS_START`, `QUEST_LESSONS_END` | Orario delle lezioni: riconsegna e ritiro dei prestiti | `08:00`, `14:00` |
+| `QUEST_LOAN_RETURN_TIME`, `QUEST_LESSONS_END` | Prestiti a casa: ora di riconsegna (il giorno di scuola dopo) e ora di ritiro (fine lezioni) | `13:20`, `14:00` |
 | `QUEST_DEMO_DOMAIN` | Facoltativa: dominio degli account demo che possono entrare con email e password | `quest.test` se non c'è |
 | `DB_BUSY_TIMEOUT` | Facoltativa: millisecondi di attesa se il database SQLite è occupato | 5000 se non c'è |
 

@@ -7,7 +7,7 @@
 --}}
 @php
     $lessonsEnd = config('quest.lessons_end');
-    $lessonsStart = config('quest.lessons_start');
+    $returnTime = config('quest.loan_return_time');
 
     // [chi parla, slide, secondi, paragrafi]
     $parts = [
@@ -28,12 +28,12 @@
         ]],
         ['Filippo', '4 · Perché Quest', 60, [
             'Quest non si ferma alle prenotazioni.',
-            "Il visore lo puoi portare a casa una sera a settimana, con l'ok del prof: lo ritiri alle {$lessonsEnd} e lo riporti all'inizio delle lezioni del giorno di scuola successivo della tua classe, alle {$lessonsStart}. Se non lo riporti, l'app ti blocca da sola.",
+            "Il visore lo puoi portare a casa una sera a settimana, con l'ok del prof: lo ritiri alle {$lessonsEnd} e lo riporti entro le {$returnTime} del giorno di scuola successivo della tua classe. Il giorno della riconsegna il prof vede un avviso e preme «Riportato bene» oppure «Non riportato»: decide lui, l'app non blocca nessuno da sola.",
             'In aula la pagina Adesso mostra sul proiettore i visori liberi, senza nomi. Le app da comprare le propone e le vota la classe. Un problema su un visore si segnala con un tocco.',
             'E Quest si installa sul telefono come una vera app. Ma da dove vengono queste funzioni? Ve lo dice Vasile.',
         ]],
         ['Vasile', '5 · Le esigenze', 45, [
-            'Non le abbiamo inventate. Abbiamo chiesto al professor Ros, alla 4B e all\'IFTS, e abbiamo aggiunto la nostra esperienza.',
+            'Non le abbiamo inventate. Abbiamo chiesto al professor Ros e abbiamo aggiunto la nostra esperienza.',
             'Sono venute fuori diciannove esigenze, trasformate in quarantanove requisiti. Ogni requisito è collegato alla sua esigenza e alla pagina dell\'app: è tutto in ANALISI.md.',
         ]],
         ['Filippo', '6 · Perché funziona', 60, [
@@ -42,18 +42,19 @@
             'Si prenota e si annulla fino a trenta minuti prima. Se c\'è una gita, il prof chiude il giorno.',
             'Ogni regola è provata da più di centoquaranta test automatici. Ma è meglio vederla.',
         ]],
-        ['Vasile', '7 · Demo: l\'allievo', 90, [
-            '[Filippo è alla tastiera sul PC, Vasile racconta. Prima di iniziare: php artisan migrate:fresh --seed. Password degli account di prova: password.]',
+        ['Vasile', '7 · Demo: l\'allievo', 80, [
+            '[Filippo è alla tastiera, Vasile racconta. Prima di iniziare basta avviare il sito (php artisan serve): nella pagina di accesso il pulsante «Entra come Filippo» crea da solo i dati di prova e fa entrare senza password. «Ripristina i dati demo» li rimette come nuovi.]',
             'Questa è la home: scorrendo, il visore 3D gira e si sposta con la pagina.',
-            'Entriamo come Luca, della 4B. In dashboard vede già la sua prossima prenotazione, con il conto alla rovescia.',
+            'Entriamo come Filippo, della IFTS. In dashboard vede già la sua prossima prenotazione, con il conto alla rovescia.',
             'In Prenota vede per ogni pausa i visori liberi, il suo e quelli occupati, che non si possono toccare. Se prova a prendere un altro visore libero, l\'app lo ferma: ha già una prenotazione attiva. Allora annulla la sua e prenota un altro visore libero, con un tocco e una conferma.',
-            'In Proposte, Luca suggerisce un\'app da comprare e vota quella di un compagno. Un voto a testa.',
+            'In Proposte, Filippo suggerisce un\'app da comprare e vota quella di un compagno. Un voto a testa.',
         ]],
-        ['Filippo', '7 · Demo: il prof', 90, [
-            '[Esce Luca, entra prof@quest.test.]',
-            'Ora sono il prof. In Proposte cambio lo stato della proposta di Luca: approvata.',
+        ['Filippo', '7 · Demo: il prof', 100, [
+            '[Esce Filippo, entra il prof con il pulsante «Entra come il prof».]',
+            'Ora sono il prof. In Proposte cambio lo stato della proposta di Filippo: approvata.',
             'In Visori segno il visore 2 come non disponibile: non si può più prenotare, e Giulia, che l\'aveva prenotato, trova l\'avviso.',
             'E nella pagina Prenotazioni vedo le prenotazioni di tutti: ne annullo una, e l\'allievo vede chi l\'ha annullata.',
+            'Nei Prestiti c\'è un avviso: Davide non ha riportato il visore 3. Se è tornato premo «Riportato bene»; se no premo «Non riportato» e l\'app blocca Davide, che solo io posso sbloccare.',
         ]],
         ['Filippo', '8 · Per il prof', 45, [
             'Quindi Quest semplifica la vita anche al prof.',
@@ -137,12 +138,31 @@
         <ul class="mt-3 list-disc space-y-1.5 pl-5 text-[0.98rem]">
             <li><b>Perché SQLite?</b> È un solo file, non serve un server: l'app si installa su un altro PC in pochi minuti.</li>
             <li><b>Dove sono le regole delle prenotazioni?</b> In app/Services/BookingService.php: ogni regola è un controllo con il suo messaggio in italiano.</li>
-            <li><b>Come si blocca chi non riporta il visore?</b> Ogni 5 minuti il comando quest:check-loans segna i prestiti scaduti come in ritardo e blocca l'allievo; solo il prof lo sblocca.</li>
-            <li><b>Perché nella demo entrate con email e password?</b> È l'«Accesso demo»: funziona solo con gli account di prova @quest.test. Gli allievi e il prof veri entrano solo con Google; un'email della scuola lì viene respinta.</li>
+            <li><b>Come si blocca chi non riporta il visore?</b> Non è automatico: il giorno della riconsegna il prof vede un avviso («oggi deve riportarlo», «non l'ha riportato») e preme «Riportato bene» oppure «Non riportato». Solo con il secondo l'allievo viene bloccato e perde le prenotazioni future; lo sblocca solo il prof.</li>
+            <li><b>Perché nella demo entrate con un pulsante?</b> È l'«Accesso demo»: i pulsanti fanno entrare con gli account di prova @quest.test e creano da soli i dati. Si spengono con QUEST_DEMO_ENABLED=false e non toccano mai un database con utenti veri. Gli allievi e il prof veri entrano solo con Google.</li>
             <li><b>Cosa vede un subadmin?</b> Solo le pagine dei permessi scelti dal prof: per esempio sara@quest.test gestisce visori, prestiti e utenti.</li>
             <li><b>Cos'è un middleware?</b> Un controllo che parte prima di aprire una pagina: il nostro manda a scegliere la classe chi non l'ha ancora scelta.</li>
             <li><b>Perché un branch per funzione?</b> Ogni funzione si prova da sola e si unisce a main solo quando i test passano.</li>
             <li><b>Che permessi avete dato su GitHub?</b> Rispondete voi: chi ha accesso al repository e perché.</li>
+        </ul>
+    </section>
+
+    <section class="part mt-6 rounded-2xl border-2 border-black p-5">
+        <h2 class="font-display text-xl font-black uppercase">Domande sul codice da saper spiegare</h2>
+        <p class="mt-2 text-sm text-zinc-500">Il prof può chiedere di spiegare una parte del progetto, anche quella scritta dal compagno o da Claude. Aprite il file e leggetelo ad alta voce.</p>
+        <ul class="mt-3 list-disc space-y-2 pl-5 text-[0.98rem]">
+            <li><b>Com'è fatto il progetto?</b> Laravel (PHP) con Livewire: ogni pagina è un file in <code>resources/views/pages</code> che contiene sia l'HTML sia la logica PHP. Le rotte sono in <code>routes/web.php</code>, i dati nei modelli in <code>app/Models</code>, le regole nei servizi in <code>app/Services</code>.</li>
+            <li><b>Dove sono le tabelle del database?</b> Nelle migrazioni in <code>database/migrations</code>: users, headsets, terms, breaks, bookings, loans, app_proposals, proposal_votes e le altre. I dati di prova sono nei seeder in <code>database/seeders</code>.</li>
+            <li><b>Cosa succede quando prenoto un visore?</b> La pagina Prenota chiama <code>BookingService::book</code>. Dentro una transazione <code>ensureCanBook</code> controlla le regole una per una (account non bloccato, visore disponibile, classe giusta, giorno di chiusura, almeno 30 minuti prima, una sola prenotazione attiva, turno saltato, visore libero, non in prestito); alla prima violata lancia <code>BookingNotAllowed</code> con un messaggio in italiano.</li>
+            <li><b>E se due persone cliccano insieme sullo stesso visore?</b> La transazione e un indice unico del database (<code>bookings_active_unique</code> su visore, pausa e data, solo per le prenotazioni non annullate) ne accettano una sola; all'altra si mostra «già prenotato». SQLite aspetta fino a 5 secondi (<code>busy_timeout</code>) invece di dare errore.</li>
+            <li><b>Come si calcola quando va riportato un visore?</b> <code>LoanService::dueAt</code>: il primo giorno di scuola della classe dopo il ritiro, saltando weekend e giorni di chiusura, entro le 13:20. Per l'IFTS (lun–mer) il mercoledì si riporta il lunedì dopo.</li>
+            <li><b>Cos'è un servizio e perché non mettere le regole nella pagina?</b> Una classe PHP che contiene le regole in un posto solo: la pagina, la dashboard e i test usano lo stesso codice, quindi le regole non si possono dimenticare.</li>
+            <li><b>Chi può vedere le pagine del prof?</b> Il metodo <code>User::hasPermission</code>: l'admin può tutto, il subadmin solo i permessi scelti dal prof (lista JSON in <code>users.permissions</code>). Le pagine controllano il permesso e rispondono 403 agli altri.</li>
+            <li><b>Come funziona il login con Google?</b> <code>GoogleLoginController</code> usa Socialite: Google rimanda l'utente a <code>auth/google/callback</code>, l'app accetta solo email del dominio della scuola e al primo accesso fa scegliere la classe (middleware <code>EnsureUserIsApproved</code>). Le chiavi stanno solo nel <code>.env</code>.</li>
+            <li><b>Cos'è un middleware?</b> Un controllo che parte prima di aprire una pagina: ne usiamo uno per mandare a scegliere la classe e uno (<code>RequirePasswordOrGoogle</code>) per chiedere di nuovo l'identità prima di Sicurezza, passkey ed eliminazione dell'account.</li>
+            <li><b>Come funziona la demo senza comandi?</b> <code>DemoLoginController</code> e <code>DemoService</code>: se il database è vuoto lanciano migrate e seeder, poi fanno entrare l'account di prova. Si spegne con <code>QUEST_DEMO_ENABLED=false</code>.</li>
+            <li><b>Come sapete che funziona?</b> Con più di 150 test automatici (<code>tests/Feature</code>), con PHPStan e Pint; la CI di GitHub li lancia a ogni push.</li>
+            <li><b>Quali parti ha scritto Claude e quali voi?</b> Rispondete voi: le decisioni (SQLite, regole, design, login) sono vostre e sono scritte in CLAUDE.md; Claude ha proposto il codice e voi l'avete provato e corretto. Ogni prompt è in prompt.md.</li>
         </ul>
     </section>
 </main>

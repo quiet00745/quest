@@ -131,7 +131,8 @@ class ConsegnaFixesTest extends TestCase
             'pickup_date' => '2026-11-27', 'due_at' => '2026-11-30 07:30', 'status' => 'approvato',
         ]);
 
-        app(LoanService::class)->markOverdue();
+        $loan = Loan::where('user_id', $student->id)->first();
+        app(LoanService::class)->markNotReturned($loan);
 
         $this->assertTrue($student->fresh()->isBlocked());
         $booking->refresh();

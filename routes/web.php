@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\GoogleLoginController;
+use App\Services\DemoService;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -16,6 +18,10 @@ Route::livewire('adesso', 'pages::now')->name('now');
 // Accedi con Google (solo per chi non ha già fatto il login).
 Route::middleware('guest')->group(function () {
     Route::get('auth/google', [GoogleLoginController::class, 'redirect'])->name('google.redirect');
+
+    // Accesso demo con un tocco (Filippo IFTS o il prof) e ripristino dei dati di prova: niente comandi da terminale.
+    Route::post('demo/ripristina', [DemoLoginController::class, 'reset'])->middleware('throttle:5,1')->name('demo.reset');
+    Route::post('demo/{persona}', [DemoLoginController::class, 'login'])->whereIn('persona', array_keys(DemoService::PERSONAS))->middleware('throttle:20,1')->name('demo.login');
 });
 
 // Ritorno da Google: dopo l'accesso (ospite) oppure dopo la conferma dell'identità (utente già dentro).

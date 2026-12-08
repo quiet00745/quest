@@ -51,16 +51,40 @@
             </div>
         @endif
 
-        {{-- Accesso demo: email e password SOLO per gli account di prova del seeder (@quest.test),
-             per mostrare l'app alla presentazione. Il controllo vero è sul server (FortifyServiceProvider). --}}
-        <details class="group rounded-2xl ring-1 ring-zinc-200 dark:ring-zinc-700" @if (! $google || $errors->has('email')) open @endif>
+        @error('demo')
+            <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">{{ $message }}</div>
+        @enderror
+
+        {{-- Accesso demo: due pulsanti per entrare senza digitare nulla (i dati di prova si creano da soli) oppure
+             email e password SOLO per gli account di prova (@quest.test). Il controllo vero è sul server. --}}
+        <details class="group rounded-2xl ring-1 ring-zinc-200 dark:ring-zinc-700" open>
             <summary class="cursor-pointer list-none px-4 py-3 text-center text-sm text-zinc-500 select-none dark:text-zinc-400">
                 <span class="font-semibold text-bone">Accesso demo</span> · solo account di prova
             </summary>
 
             <div class="flex flex-col gap-6 px-4 pt-2 pb-4">
+                @if (config('quest.demo_enabled'))
+                    <div class="flex flex-col gap-3" data-test="demo-buttons">
+                        <p class="text-sm text-zinc-500 dark:text-zinc-400">
+                            Per la presentazione: un tocco e sei dentro, senza password. I dati di prova si creano da soli.
+                        </p>
+                        <form method="POST" action="{{ route('demo.login', 'filippo') }}">
+                            @csrf
+                            <flux:button variant="primary" type="submit" class="w-full" data-test="demo-filippo">Entra come Filippo · allievo IFTS</flux:button>
+                        </form>
+                        <form method="POST" action="{{ route('demo.login', 'prof') }}">
+                            @csrf
+                            <flux:button type="submit" class="w-full" data-test="demo-prof">Entra come il prof</flux:button>
+                        </form>
+                        <form method="POST" action="{{ route('demo.reset') }}" onsubmit="return confirm('Ripristinare i dati di prova? Le prenotazioni e le proposte di prova tornano come nuove.')">
+                            @csrf
+                            <button type="submit" class="w-full text-center text-xs text-zinc-500 underline hover:text-bone dark:text-zinc-400" data-test="demo-reset">Ripristina i dati demo</button>
+                        </form>
+                    </div>
+                @endif
+
                 <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    Per la presentazione: account di prova come <span class="font-mono text-bone">luca@quest.test</span> o
+                    Oppure con email e password: <span class="font-mono text-bone">filippo@quest.test</span> o
                     <span class="font-mono text-bone">prof@quest.test</span>, password <span class="font-mono text-bone">password</span>.
                     Gli allievi e il prof veri entrano con Google.
                 </p>

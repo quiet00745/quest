@@ -67,7 +67,7 @@ class SmokeTest extends TestCase
         $this->get('/dashboard')->assertRedirect(route('access.pending'));
 
         // Studenti delle due classi: le loro pagine sì, quelle admin no.
-        foreach (['luca@quest.test', 'andrea@quest.test', 'davide@quest.test'] as $email) {
+        foreach (['filippo@quest.test', 'giulia@quest.test', 'andrea@quest.test', 'davide@quest.test'] as $email) {
             $this->actingAs(User::where('email', $email)->first());
             foreach ([...$public, ...$student] as $url) {
                 $this->get($url)->assertOk();

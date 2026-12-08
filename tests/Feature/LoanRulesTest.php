@@ -11,6 +11,7 @@ use App\Services\BookingNotAllowed;
 use App\Services\LoanService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -65,10 +66,10 @@ class LoanRulesTest extends TestCase
         $loan = $this->loans->request($this->student(), $this->headset(1), $this->monday);
 
         $this->assertSame('in_attesa', $loan->status);
-        $this->assertSame('2026-12-01 08:00', $loan->due_at->format('Y-m-d H:i'));   // martedì all'inizio delle lezioni
+        $this->assertSame('2026-12-01 13:20', $loan->due_at->format('Y-m-d H:i'));   // martedì entro le 13:20
 
         // Il venerdì si riporta il lunedì.
-        $this->assertSame('2026-12-07 08:00', $this->loans->dueAt(CarbonImmutable::parse('2026-12-04'))->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-07 13:20', $this->loans->dueAt(CarbonImmutable::parse('2026-12-04'))->format('Y-m-d H:i'));
     }
 
     public function test_massimo_un_prestito_a_settimana(): void
@@ -125,22 +126,53 @@ class LoanRulesTest extends TestCase
         $this->assertSame('riconsegnato', $loan->fresh()->status);
     }
 
-    public function test_se_non_lo_riporta_in_tempo_il_prestito_e_in_ritardo_e_l_allievo_e_bloccato(): void
+    public function test_l_app_avvisa_il_prof_ma_non_blocca_nessuno_da_sola(): void
     {
         $student = $this->student();
+        $prof = User::factory()->create(['role' => 'admin']);
         $loan = $this->loans->request($student, $this->headset(1), $this->monday);
-        $this->loans->approve(User::factory()->create(['role' => 'admin']), $loan);
+        $this->loans->approve($prof, $loan);
 
-        // Martedì alle 7:59 è ancora in tempo.
-        $this->travelTo($this->monday->addDay()->setTime(7, 59));
-        $this->assertSame(0, $this->loans->markOverdue());
+        // Il giorno della riconsegna, prima delle 13:20: avviso "oggi deve riportarlo".
+        $this->travelTo($this->monday->addDay()->setTime(13, 19));
+        $this->assertTrue($loan->fresh()->isDueToday());
+        $this->assertFalse($loan->fresh()->isOverdue());
+        Livewire::actingAs($prof)->test('pages::admin.loans')->assertSee('Oggi deve riportarlo');
 
-        // Martedì alle 8:30 no.
-        $this->travelTo($this->monday->addDay()->setTime(8, 30));
-        $this->artisan('quest:check-loans')->assertSuccessful();
+        // Dopo le 13:20: avviso "non l'ha riportato", ma nessun blocco automatico.
+        $this->travelTo($this->monday->addDay()->setTime(13, 30));
+        $this->assertTrue($loan->fresh()->isOverdue());
+        Livewire::actingAs($prof)->test('pages::admin.loans')->assertSee('doveva farlo')->assertSee('Non riportato');
+        $this->assertSame('approvato', $loan->fresh()->status);
+        $this->assertFalse($student->fresh()->isBlocked());
+    }
+
+    public function test_se_il_prof_preme_non_riportato_il_prestito_e_in_ritardo_e_l_allievo_e_bloccato(): void
+    {
+        $student = $this->student();
+        $prof = User::factory()->create(['role' => 'admin']);
+        $loan = $this->loans->request($student, $this->headset(1), $this->monday);
+        $this->loans->approve($prof, $loan);
+        $this->travelTo($this->monday->addDay()->setTime(13, 30));
+
+        Livewire::actingAs($prof)->test('pages::admin.loans')->call('notReturned', $loan->id);
 
         $this->assertSame('in_ritardo', $loan->fresh()->status);
         $this->assertTrue($student->fresh()->isBlocked());
+    }
+
+    public function test_se_il_prof_preme_riportato_bene_il_prestito_si_chiude_senza_blocchi(): void
+    {
+        $student = $this->student();
+        $prof = User::factory()->create(['role' => 'admin']);
+        $loan = $this->loans->request($student, $this->headset(1), $this->monday);
+        $this->loans->approve($prof, $loan);
+        $this->travelTo($this->monday->addDay()->setTime(13, 30));
+
+        Livewire::actingAs($prof)->test('pages::admin.loans')->call('returned', $loan->id);
+
+        $this->assertSame('riconsegnato', $loan->fresh()->status);
+        $this->assertFalse($student->fresh()->isBlocked());
     }
 
     public function test_l_allievo_annulla_solo_le_sue_richieste_in_attesa(): void
