@@ -57,7 +57,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public const PERMISSIONS = [
         'gestire_visori' => 'Gestire i visori (disponibile / non disponibile)',
         'gestire_orari' => 'Gestire trimestri e pause',
-        'gestire_utenti' => 'Accettare o rifiutare le richieste di accesso',
+        'gestire_utenti' => "Vedere l'elenco degli iscritti",
         'approvare_prestiti' => 'Approvare e chiudere i prestiti a casa',
         'gestire_prenotazioni' => 'Vedere e annullare le prenotazioni di tutti',
         'gestire_proposte' => 'Cambiare lo stato delle proposte di app',

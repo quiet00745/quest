@@ -19,12 +19,13 @@ Route::middleware('guest')->group(function () {
     Route::get('auth/google/callback', [GoogleLoginController::class, 'callback'])->name('google.callback');
 });
 
-// Pagina "Richiesta di accesso" per chi non è ancora stato accettato dal prof.
+// Primo accesso con Google: pagina per scegliere la classe (l'URL "richiesta-accesso" è rimasto dal vecchio flusso).
 Route::middleware('auth')->group(function () {
     Route::livewire('richiesta-accesso', 'pages::access.pending')->name('access.pending');
 });
 
-// Tutta l'app: solo per chi ha fatto il login ED è stato accettato dal prof ("approved").
+// Tutta l'app: solo per chi ha fatto il login, ha confermato l'email ("verified") e ha scelto la classe ("approved").
+// Dal 01/12 non c'è più l'approvazione del prof: il middleware "approved" controlla solo la classe.
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     // Dopo il login Fortify manda a /dashboard: il riassunto di prenotazione, visori, prestito e proposte.
     Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');
@@ -63,7 +64,7 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
         Route::get('esporta/stampa', [ExportController::class, 'print'])->name('export.print');
     });
 
-    // Segnala un problema su un visore: tutti gli utenti accettati.
+    // Segnala un problema su un visore: tutti gli utenti.
     Route::livewire('segnala', 'pages::reports.create')->name('reports.create');
 
     // Proposte di nuove app: tutti propongono e votano; lo stato lo cambia chi ha "gestire_proposte".
