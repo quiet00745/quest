@@ -1618,3 +1618,9 @@ Sì, unisci e fai il push
 Allora dovrebbe sistemare nella dashboard del prof, c'è scritto classe tutte, non mi piace, toglilo. O sostituiscilo con i visori, quelli prenotati. Poi nella home page da mobile sul box pronti per la pausa c'è il visore rivolto verso dietro a destra. Io voglio che guarda verso avanti. Verso di me. E volevo capire, il visore 5 che c'è scritto non disponibile batteria da sostituire. Quello c'è perché c'è stata una segnalazione o per cos'altro? Cioè, come si fa a mettere che quel visore ha la batteria da sostituire dalla dashboard del prof?
 
 ---
+
+## 2026-12-08 23:05 — Claude Code
+
+c'è nelle slide e nel copione il fatto che si può mettere non disponibile il visore e anche il motivo. E poi nelle slide volevo che facessi vedere anche come si vede da iPad. E da computer. Quindi metti magari delle slide in più per mostrare queste cose.
+
+---
