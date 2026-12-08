@@ -6,6 +6,7 @@ Ogni volta che l'utente scrive un prompt, prima di fare qualsiasi altra cosa, ag
 
 - Anche i prompt per configurare l'ambiente vanno registrati.
 - I prompt dati fuori da Claude Code (per esempio su claude.ai) li aggiungono a mano Vasile e Filippo, indicando lo strumento.
+- Ora: usare l'ora locale del PC (Europe/Rome). Su Windows (Git Bash) `TZ=Europe/Rome date` restituisce l'ora UTC: va usato `date` senza TZ. Alcune voci del 30/11 e dell'08/12 sono in UTC (nota in cima a prompt.md).
 - Questo file (CLAUDE.md) deve SEMPRE restare nel repository: non aggiungerlo mai al .gitignore, nemmeno se Laravel Boost lo propone.
 
 ## Il progetto
@@ -23,12 +24,15 @@ Le esigenze NON vanno inventate: le raccolgono gli autori con interviste (compag
 - Obbligatorie: ultima versione di Laravel e ultima versione di Tailwind CSS.
 - Database: **SQLite** (deciso dagli autori il 30/11).
 - Ambiente di sviluppo: **WSL** (deciso dagli autori il 30/11). Ubuntu 26.04 su WSL 2 con PHP 8.5.4, Composer 2.9.5, Node 24.22.3 LTS (da NodeSource), npm 11.19.1, SQLite 3.46.1, git 2.53.0.
-- Repository GitHub: `quiet00745/quest` (rinominato da prenotazioni-meta-quest il 01/12, come chiede la consegna). Cartella di lavoro: `~/prenotazioni-meta-quest` dentro Ubuntu (la vecchia copia in Windows non si usa più). Il push da WSL usa il Git Credential Manager di Windows (`credential.helper` globale in Ubuntu).
+- **PHP 8.4.1 o più recente** obbligatorio: `composer.lock` contiene Symfony 8.2 (usato da Laravel 13), che richiede PHP >= 8.4.1; in `composer.json` il vincolo è `"php": "^8.4"` (08/12).
+- **CI su GitHub Actions** (`.github/workflows/tests.yml`): a ogni push su `main` e a ogni pull request installa il progetto con PHP 8.5 e Node 24 (`composer setup`) e lancia `composer ci:check` = Pint (stile), PHPStan livello 7 con Larastan (analisi statica, `phpstan.neon`) e tutti i test. Verde dall'08/12. Dependabot propone gli aggiornamenti delle GitHub Actions.
+- Repository GitHub: `quiet00745/quest` (rinominato da prenotazioni-meta-quest il 01/12, come chiede la consegna; il remote `origin` punta a `https://github.com/quiet00745/quest.git`). Cartella di lavoro: `~/prenotazioni-meta-quest` dentro Ubuntu; a casa di Filippo si è lavorato anche dalla copia in Windows (`Documents/prenotazioni-meta-quest`) con PHP e Node installati in WSL. Il push da WSL usa il Git Credential Manager di Windows (`credential.helper` globale in Ubuntu).
 - Base del progetto: **starter kit Livewire** (deciso dagli autori il 30/11): Laravel 13.44.1, Livewire 4, Flux UI 2 (componenti grafici), Tailwind CSS 4.3.5, Vite+ per compilare gli asset. Login, registrazione e profilo sono già forniti dallo starter kit.
 - Laravel Boost 2.10 (dev): linee guida Laravel in fondo a questo file (blocco laravel-boost-guidelines), skill in .claude/ e server MCP in .mcp.json (questi due restano locali, esclusi dal .gitignore dello starter kit). CLAUDE.md invece NON va mai nel .gitignore: la riga /CLAUDE.md dello starter kit è stata tolta il 30/11.
 - Altre librerie scelte dagli autori: Laravel Socialite ("Accedi con Google"), @google/model-viewer (modelli 3D dei visori, caricato solo nelle pagine che lo usano). Per nuove librerie Claude propone alternative con pro e contro, la scelta è degli autori.
 - README.md: comandi di installazione provati su un clone pulito il 01/12 (tutti i passi ok, 95 test superati). Se cambiano i passi di installazione, aggiornarlo e riprovarlo.
-- Dopo il clone servono: `composer install`, `cp .env.example .env`, `php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate`, `npm install`, `npm run build` (oppure `composer setup`).
+- Dopo il clone servono: `composer install`, `cp .env.example .env`, `php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate --seed` (con i dati di prova), `npm install`, `npm run build`. `composer setup` fa gli stessi passi ma senza i dati di prova (poi `php artisan db:seed`).
+- Controlli prima di unire in `main`: `composer test` (Pint, PHPStan, test), come la CI.
 
 ## Calendario
 
@@ -62,20 +66,25 @@ App funzionante, ANALISI.md, CLAUDE.md, prompt.md, README.md (installazione e av
 | Tabella | Campi principali | Note |
 |---|---|---|
 | users | name, email, google_id, classe (`4B`/`IFTS`), role (`studente`/`subadmin`/`admin`), status (`approvato` per tutti dal 01/12), permissions (JSON), blocked_at | password solo per gli utenti di prova del seeder |
-| headsets | name, available, note | i 5 visori |
+| headsets | number (unico, il numero sull'etichetta), name, model (`quest3`/`quest2`), available, note, cared_at | i 5 visori; si mostrano come "Visore 3" (`Headset::label()`) |
 | terms | name, starts_on, ends_on | i 3 trimestri |
 | breaks | term_id, classe, weekday, position (n° del turno), starts_at, ends_at | pause che si ripetono ogni settimana |
-| bookings | user_id, headset_id, break_id, date, cancelled_at | il controllo "visore occupato" confronta gli ORARI (le pause di 4B e IFTS possono sovrapporsi) |
+| bookings | user_id, headset_id, break_id, date, cancelled_at, cancel_reason | il controllo "visore occupato" confronta gli ORARI (le pause di 4B e IFTS possono sovrapporsi); indice unico parziale su (headset_id, break_id, date) per le prenotazioni non annullate; `cancel_reason` spiega chi o cosa l'ha annullata (visore guasto, chiusura, account bloccato, "Annullata da …") |
 | loans | user_id, headset_id, pickup_date, due_at, status, approved_by, returned_at | prestiti a casa |
 | app_proposals | user_id, name, link, price, reason, status | proposte di app |
 | proposal_votes | user_id, app_proposal_id (coppia unica) | 1 voto a testa |
+| headset_reports | headset_id, user_id, message, resolved_at, resolved_by | segnalazioni di problemi su un visore (R42) |
+| announcements | message, ends_on, created_by | avviso a tutti in dashboard (R46); `ends_on` vuoto = finché il prof non lo toglie |
+| closures | starts_on, ends_on, classe, reason | giorni di chiusura (R47); `classe` vuota = per tutti. Modello `ClosureDay` |
 
 - Permessi dei subadmin: lista JSON in `users.permissions`, scelti dal prof.
 - Classi: colonna di testo (`4B`, `IFTS`), niente tabella a parte.
-- Login: "Accedi con Google" (solo @donboscosandona.it, compare solo se nel .env ci sono le chiavi Google) oppure Registrati con email della scuola + classe. **Nessuna approvazione del prof** (decisa il 30/11, tolta dagli autori il 01/12): si entra subito; chi entra con Google la prima volta sceglie solo la classe. Le email in `QUEST_ADMIN_EMAILS` (.env) diventano admin solo con Google; con Registrati si è sempre studenti, e quando Google si collega a un account registrato a mano la vecchia password smette di valere (controllo generale del 02/12). L'email non si cambia dal profilo.
+- Login: "Accedi con Google" (solo @donboscosandona.it, compare solo se nel .env ci sono le chiavi Google) oppure Registrati con email della scuola + classe. **Nessuna approvazione del prof** (decisa il 30/11, tolta dagli autori il 01/12); chi entra con Google la prima volta sceglie solo la classe. Chi si registra con email e password entra dopo aver **confermato l'email** con il link ricevuto (dall'08/12, chiesto dagli autori nella correzione dopo l'audit: prima l'email veniva segnata come verificata da sola); con `MAIL_MAILER=log` il link è in `storage/logs/laravel.log`. Il prof conferma o corregge la classe dalla pagina Utenti (R3). Le email in `QUEST_ADMIN_EMAILS` (.env) diventano admin solo con Google; con Registrati si è sempre studenti, e quando Google si collega a un account registrato a mano la vecchia password smette di valere (controllo generale del 02/12). L'email non si cambia dal profilo.
 - Le chiavi Google (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) vanno SOLO nel `.env`, mai nel repository.
 - Anche il prof (admin) può prenotare e chiedere prestiti; solo il prof può sbloccare un allievo (svuota `blocked_at`).
-- Regole di prenotazione e prestito: vedi ANALISI.md (R11–R15, R23–R30).
+- Regole di prenotazione e prestito: vedi ANALISI.md (R11–R15, R23–R30). Tutte in `BookingService` / `LoanService`; si prenota solo nei prossimi 6 giorni di scuola della classe (`BookingService::bookableDays`, anche lato server dall'08/12); chi viene bloccato perde le prenotazioni future; l'orario di una pausa già prenotata non si cambia.
+- Pagina admin **Prenotazioni** (`/admin/prenotazioni`, permesso `gestire_prenotazioni`): prenotazioni di tutti, annullabili fino a 30 minuti prima.
+- SQLite: `busy_timeout` 5000 ms e transazioni `IMMEDIATE` (config/database.php) contro "database is locked" con prenotazioni simultanee.
 
 ===
 
