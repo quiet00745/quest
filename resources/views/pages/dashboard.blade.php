@@ -395,7 +395,13 @@ new #[Title('Dashboard')] class extends Component {
                         <span class="size-2 rounded-full bg-lime"></span> {{ sprintf('%02d', $freeCount) }} liberi
                     </span>
                     <span class="glass pointer-events-none absolute right-4 bottom-6 flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-white">
-                        <span class="size-2 rounded-full bg-grape"></span> Classe {{ $user->classe ?? 'tutte' }}
+                        <span class="size-2 rounded-full bg-grape"></span>
+                        {{-- L'allievo vede la sua classe; il prof (senza classe) vede quanti visori sono prenotati nella prossima pausa. --}}
+                        @if ($user->classe)
+                            Classe {{ $user->classe }}
+                        @else
+                            {{ sprintf('%02d', $headsetsNow->whereIn('status', ['taken', 'mine'])->count()) }} prenotati
+                        @endif
                     </span>
                 </div>
             </div>

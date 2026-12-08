@@ -173,7 +173,7 @@
             <div class="relative mx-auto grid w-full max-w-6xl items-center gap-10 rounded-[2.5rem] bg-panel p-6 ring-1 ring-white/5 sm:p-10 lg:grid-cols-2">
                 <div class="relative h-[20rem] sm:h-[26rem] lg:h-[32rem]">
                     <div class="h-full lg:hidden">
-                        <x-headset-viewer model="quest3" scroll-from="-140deg 82deg" scroll-to="-65deg 76deg" />
+                        <x-headset-viewer model="quest3" scroll-from="-30deg 80deg" scroll-to="0deg 78deg" />
                     </div>
                 </div>
 
