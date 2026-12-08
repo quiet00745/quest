@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 {{--
     Copione della presentazione (mercoledì 9/12, prorogata dal 2/12): il testo da dire, diviso tra Vasile e Filippo,
-    con la slide di riferimento e i tempi. 10 minuti in tutto, demo compresa (circa 5 minuti a testa).
-    Le slide si proiettano dal tablet (/slide), la demo si fa dal PC con gli account del seeder.
+    con la slide di riferimento e i tempi. 10 minuti in tutto (circa 5 minuti a testa).
+    Le slide si mostrano dal tablet come PDF: il sito non si avvia durante la presentazione, si spiega come funziona.
     Dal vivo: http://localhost:8000/copione — PDF: stampa del browser (A4) → copione.pdf nella radice del repository.
 --}}
 @php
@@ -40,21 +40,19 @@
             'Il segreto è semplice: le regole le controlla l\'app, non una persona.',
             'Ogni classe vede solo i suoi giorni di scuola. Si prenota nei prossimi sei giorni di scuola, una prenotazione alla volta, e dopo aver giocato si salta un turno: così tocca a tutti.',
             'Si prenota e si annulla fino a trenta minuti prima. Se c\'è una gita, il prof chiude il giorno.',
-            'Ogni regola è provata da più di centoquaranta test automatici. Ma è meglio vederla.',
+            'Ogni regola è provata da più di centoquaranta test automatici. Ora vi spiego come funziona il sito.',
         ]],
-        ['Vasile', '7 · Demo: l\'allievo', 80, [
-            '[Filippo è alla tastiera, Vasile racconta. Prima di iniziare basta avviare il sito (php artisan serve): nella pagina di accesso il pulsante «Entra come Filippo» crea da solo i dati di prova e fa entrare senza password. «Ripristina i dati demo» li rimette come nuovi.]',
-            'Questa è la home: scorrendo, il visore 3D gira e si sposta con la pagina.',
-            'Entriamo come Filippo, della IFTS. In dashboard vede già la sua prossima prenotazione, con il conto alla rovescia.',
-            'In Prenota vede per ogni pausa i visori liberi, il suo e quelli occupati, che non si possono toccare. Se prova a prendere un altro visore libero, l\'app lo ferma: ha già una prenotazione attiva. Allora annulla la sua e prenota un altro visore libero, con un tocco e una conferma.',
-            'In Proposte, Filippo suggerisce un\'app da comprare e vota quella di un compagno. Un voto a testa.',
+        ['Vasile', '7 · Come funziona: l\'allievo', 80, [
+            'Vi spiego come funziona il sito, partendo dall\'allievo. La home è la porta d\'ingresso: scorrendo, il visore 3D gira e si sposta con la pagina.',
+            'L\'allievo entra con il suo account Google della scuola e, in dashboard, vede la sua prossima prenotazione, con il conto alla rovescia.',
+            'In Prenota vede, per ogni pausa, i visori liberi, il suo e quelli occupati, che non si possono toccare. Se prova a prenderne un altro, l\'app lo ferma: ha già una prenotazione attiva. Può annullare la sua e prenotare un altro visore, con un tocco e una conferma.',
+            'In Proposte suggerisce un\'app da comprare e vota quella di un compagno. Un voto a testa.',
         ]],
-        ['Filippo', '7 · Demo: il prof', 100, [
-            '[Esce Filippo, entra il prof con il pulsante «Entra come il prof».]',
-            'Ora sono il prof. In Proposte cambio lo stato della proposta di Filippo: approvata.',
-            'In Visori segno il visore 2 come non disponibile: non si può più prenotare, e Giulia, che l\'aveva prenotato, trova l\'avviso.',
-            'E nella pagina Prenotazioni vedo le prenotazioni di tutti: ne annullo una, e l\'allievo vede chi l\'ha annullata.',
-            'Nei Prestiti c\'è un avviso: Davide non ha riportato il visore 3. Se è tornato premo «Riportato bene»; se no premo «Non riportato» e l\'app blocca Davide, che solo io posso sbloccare.',
+        ['Filippo', '7 · Come funziona: il prof', 100, [
+            'E il prof? Ha pagine tutte sue. In Proposte cambia lo stato di ogni proposta, per esempio approvata.',
+            'In Visori può segnare un visore come non disponibile: non si può più prenotare, e chi l\'aveva prenotato trova l\'avviso.',
+            'Nella pagina Prenotazioni vede le prenotazioni di tutti e può annullarne una: l\'allievo vede chi l\'ha annullata.',
+            'Nei Prestiti c\'è un avviso quando un visore non è tornato. Se è tornato preme «Riportato bene»; se no preme «Non riportato» e l\'app blocca l\'allievo, che solo il prof può sbloccare.',
         ]],
         ['Filippo', '8 · Per il prof', 45, [
             'Quindi Quest semplifica la vita anche al prof.',
@@ -100,7 +98,7 @@
     <header class="border-b-4 border-black pb-6">
         <p class="font-marker text-xl text-grape">Il copione</p>
         <h1 class="font-display text-5xl leading-none font-black uppercase">Quest</h1>
-        <p class="mt-3 text-zinc-600">Presentazione di mercoledì 9 dicembre · {{ $duration($seconds()) }} demo compresa · Vasile Negru e Filippo Marcon</p>
+        <p class="mt-3 text-zinc-600">Presentazione di mercoledì 9 dicembre · {{ $duration($seconds()) }} · Vasile Negru e Filippo Marcon</p>
         <div class="mt-5 flex flex-wrap gap-3 text-sm">
             <span class="inline-flex items-center gap-2 rounded-full bg-[#d4ff3a] px-3 py-1 font-semibold text-black">
                 <span class="size-2 rounded-full bg-black"></span> Vasile · slide 1–3, 5, 7, 9, 10 · {{ $duration($seconds('Vasile')) }} · circa {{ $count('Vasile') }} parole
@@ -109,7 +107,7 @@
                 <span class="size-2 rounded-full bg-white"></span> Filippo · slide 4, 6–10 · {{ $duration($seconds('Filippo')) }} · circa {{ $count('Filippo') }} parole
             </span>
         </div>
-        <p class="mt-4 text-sm text-zinc-500">Consigli: non leggete parola per parola, usatelo per ripassare. Guardate la classe, non le slide. Le slide vanno dal tablet, la demo dal PC: Filippo è alla tastiera, Vasile racconta la parte dell'allievo e Filippo quella del prof. Alle domande rispondete tutti e due.</p>
+        <p class="mt-4 text-sm text-zinc-500">Consigli: non leggete parola per parola, usatelo per ripassare. Guardate la classe, non le slide. Le slide vanno dal tablet come PDF e il sito non si avvia: Vasile spiega la parte dell'allievo e Filippo quella del prof. Alle domande rispondete tutti e due.</p>
     </header>
 
     <div class="mt-8 space-y-5">
@@ -139,7 +137,7 @@
             <li><b>Perché SQLite?</b> È un solo file, non serve un server: l'app si installa su un altro PC in pochi minuti.</li>
             <li><b>Dove sono le regole delle prenotazioni?</b> In app/Services/BookingService.php: ogni regola è un controllo con il suo messaggio in italiano.</li>
             <li><b>Come si blocca chi non riporta il visore?</b> Non è automatico: il giorno della riconsegna il prof vede un avviso («oggi deve riportarlo», «non l'ha riportato») e preme «Riportato bene» oppure «Non riportato». Solo con il secondo l'allievo viene bloccato e perde le prenotazioni future; lo sblocca solo il prof.</li>
-            <li><b>Perché nella demo entrate con un pulsante?</b> È l'«Accesso demo»: i pulsanti fanno entrare con gli account di prova @quest.test e creano da soli i dati. Si spengono con QUEST_DEMO_ENABLED=false e non toccano mai un database con utenti veri. Gli allievi e il prof veri entrano solo con Google.</li>
+            <li><b>Come si prova l'app senza un account Google?</b> Con l'«Accesso demo» della pagina di accesso: fa entrare con gli account di prova @quest.test e crea da soli i dati. Si spengono con QUEST_DEMO_ENABLED=false e non toccano mai un database con utenti veri. Gli allievi e il prof veri entrano solo con Google.</li>
             <li><b>Cosa vede un subadmin?</b> Solo le pagine dei permessi scelti dal prof: per esempio sara@quest.test gestisce visori, prestiti e utenti.</li>
             <li><b>Cos'è un middleware?</b> Un controllo che parte prima di aprire una pagina: il nostro manda a scegliere la classe chi non l'ha ancora scelta.</li>
             <li><b>Perché un branch per funzione?</b> Ogni funzione si prova da sola e si unisce a main solo quando i test passano.</li>
@@ -160,7 +158,7 @@
             <li><b>Chi può vedere le pagine del prof?</b> Il metodo <code>User::hasPermission</code>: l'admin può tutto, il subadmin solo i permessi scelti dal prof (lista JSON in <code>users.permissions</code>). Le pagine controllano il permesso e rispondono 403 agli altri.</li>
             <li><b>Come funziona il login con Google?</b> <code>GoogleLoginController</code> usa Socialite: Google rimanda l'utente a <code>auth/google/callback</code>, l'app accetta solo email del dominio della scuola e al primo accesso fa scegliere la classe (middleware <code>EnsureUserIsApproved</code>). Le chiavi stanno solo nel <code>.env</code>.</li>
             <li><b>Cos'è un middleware?</b> Un controllo che parte prima di aprire una pagina: ne usiamo uno per mandare a scegliere la classe e uno (<code>RequirePasswordOrGoogle</code>) per chiedere di nuovo l'identità prima di Sicurezza, passkey ed eliminazione dell'account.</li>
-            <li><b>Come funziona la demo senza comandi?</b> <code>DemoLoginController</code> e <code>DemoService</code>: se il database è vuoto lanciano migrate e seeder, poi fanno entrare l'account di prova. Si spegne con <code>QUEST_DEMO_ENABLED=false</code>.</li>
+            <li><b>Come si creano i dati di prova senza comandi?</b> <code>DemoLoginController</code> e <code>DemoService</code>: se il database è vuoto lanciano migrate e seeder, poi fanno entrare l'account di prova. Si spegne con <code>QUEST_DEMO_ENABLED=false</code>.</li>
             <li><b>Come sapete che funziona?</b> Con più di 150 test automatici (<code>tests/Feature</code>), con PHPStan e Pint; la CI di GitHub li lancia a ogni push.</li>
             <li><b>Quali parti ha scritto Claude e quali voi?</b> Rispondete voi: le decisioni (SQLite, regole, design, login) sono vostre e sono scritte in CLAUDE.md; Claude ha proposto il codice e voi l'avete provato e corretto. Ogni prompt è in prompt.md.</li>
         </ul>
