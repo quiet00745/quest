@@ -1570,3 +1570,15 @@ fai le ultime cose che mancano e fai commit e push, non v1.0
 /slide su Le esigenze non abbiamo ascoltato la classe 4B e la classe IFTS
 
 ---
+
+## 2026-12-08 20:40 — Claude Code
+
+Controlla ci sia tutto e rispondi alle domande cosi mi preparo per domani e ogni slide e la persona che deve dire: (seguito dal messaggio del prof con le istruzioni per la consegna e la presentazione, punti 1-12, incollato dall utente)
+
+---
+
+## 2026-12-08 20:55 — Claude Code
+
+Si ma la demo come gliela faccio vedere dato che la streammo dall'ipad.. è un pdf mica qualcosaltro e poi togli la riga non abbiamo ascoltato la 4b e ifts...
+
+---
