@@ -58,11 +58,17 @@ class Headset extends Model
         ];
     }
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
+    /**
+     * @return HasMany<HeadsetReport, $this>
+     */
     public function reports(): HasMany
     {
         return $this->hasMany(HeadsetReport::class);
@@ -106,6 +112,9 @@ class Headset extends Model
         $this->update(['cared_at' => now()]);
     }
 
+    /**
+     * @return HasMany<Loan, $this>
+     */
     public function loans(): HasMany
     {
         return $this->hasMany(Loan::class);
@@ -113,6 +122,8 @@ class Headset extends Model
 
     /**
      * Solo i visori funzionanti: Headset::available()->get()
+     *
+     * @param  Builder<Headset>  $query
      */
     public function scopeAvailable(Builder $query): void
     {

@@ -39,7 +39,7 @@ class ExportController extends Controller
             $l->user->name,
             $l->user->classe ?? '',
             Loan::STATUSES[$l->status] ?? $l->status,
-            $l->approver?->name ?? '',
+            $l->approver->name ?? '',
             $l->returned_at?->format('d/m/Y H:i') ?? '',
         ]);
 
@@ -60,10 +60,17 @@ class ExportController extends Controller
         return $b->cancelled_at ? 'Annullata' : ($b->endsAt()->isPast() ? 'Conclusa' : 'In programma');
     }
 
+    /**
+     * @param  list<string>  $header
+     * @param  iterable<array<int, mixed>>  $rows
+     */
     private function csv(string $filename, array $header, iterable $rows): StreamedResponse
     {
         return response()->streamDownload(function () use ($header, $rows) {
             $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
             fwrite($out, "\xEF\xBB\xBF");                 // BOM: Excel capisce che è UTF-8 (accenti)
             fputcsv($out, $header, ';', escape: '');
             foreach ($rows as $row) {
