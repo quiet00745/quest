@@ -503,6 +503,21 @@ Si, unisci il branch e fai il push
 
 ---
 
+## 2026-11-30 21:40 — Claude Code
+
+fai tu
+
+---
+
+## 2026-11-30 21:44 — Claude Code
+
+Quando faccio modifica trimestre orari non mi fa modificare l'orario settimanale. Non so se l'hai aggiunto, nel caso ti ho detto di aggiungerlo, quindi fallo.
+
+---
+
+## 2026-11-30 22:06 — Claude Code
+
+devo spegnere il computer, salvati i tuoi progressi fin'ora cosi domani nel computer della scuola ripartiamo da qua
 ## 2026-12-01 09:27 — Claude Code
 
 riprendiamo da dove ci siamo fermati ieri
@@ -1020,6 +1035,18 @@ ok
 ---
 
 ## 2026-12-08 14:16 — Claude Code
+
+Si, unisci e fai il push
+
+---
+
+## 2026-12-08 14:19 — Claude Code
+
+Perfetto continua quello allora e poi ti do un audit
+
+---
+
+## 2026-12-08 14:28 — Claude Code
 
 Si, unisci e fai il push
 

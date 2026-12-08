@@ -54,9 +54,42 @@ class AdminScheduleTest extends TestCase
             ->set('ends_on', '2027-03-20')->set('starts_on', '2026-12-01')
             ->call('save')->assertHasErrors('starts_on')     // si sovrappone al 1° trimestre
             ->set('starts_on', '2027-01-07')
-            ->call('save')->assertHasNoErrors();
+            ->call('save')->assertHasNoErrors()
+            // appena creato si va subito al suo orario settimanale
+            ->assertRedirect(route('admin.breaks', Term::where('name', '2° trimestre')->first()));
 
         $this->assertDatabaseHas('terms', ['name' => '2° trimestre']);
+    }
+
+    public function test_nella_pagina_del_trimestre_si_cambiano_le_date(): void
+    {
+        $first = $this->term();
+        $second = $this->term('2027-01-07', '2027-03-20');
+
+        Livewire::actingAs($this->prof())->test('pages::admin.breaks', ['term' => $second])
+            ->assertSet('termStartsOn', '2027-01-07')
+            ->set('termStartsOn', '2026-12-01')->call('saveTerm')->assertHasErrors('termStartsOn')   // si sovrappone al primo
+            ->set('termStartsOn', '2027-01-08')->set('termName', '2° trimestre')->call('saveTerm')->assertHasNoErrors();
+
+        $this->assertSame('2027-01-08', $second->fresh()->starts_on->toDateString());
+        $this->assertSame('2° trimestre', $second->fresh()->name);
+        $this->assertSame('2026-09-14', $first->fresh()->starts_on->toDateString());
+    }
+
+    public function test_cliccando_il_calendario_si_prepara_una_pausa_in_quel_giorno_e_a_quell_ora(): void
+    {
+        $term = $this->term();
+
+        // Clic su mercoledì alle 10:47 → si arrotonda a 10:45, pausa di 10 minuti solo di mercoledì.
+        Livewire::actingAs($this->prof())->test('pages::admin.breaks', ['term' => $term])
+            ->call('prefillAt', 3, 10 * 60 + 47)
+            ->assertSet('weekdays', [3])
+            ->assertSet('starts_at', '10:45')
+            ->assertSet('ends_at', '10:55')
+            ->assertSet('editingId', null)
+            ->call('save')->assertHasNoErrors();
+
+        $this->assertSame(1, SchoolBreak::where('weekday', 3)->where('starts_at', '10:45')->count());
     }
 
     public function test_una_pausa_si_aggiunge_a_piu_giorni_e_i_turni_si_numerano_da_soli(): void

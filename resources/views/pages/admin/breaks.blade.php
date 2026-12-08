@@ -17,8 +17,15 @@ use Livewire\Component;
  *  - il numero del turno (1ª, 2ª...) si calcola da solo in base all'orario;
  *  - si può copiare tutto l'orario da un altro trimestre.
  */
-new #[Title('Pause del trimestre')] class extends Component {
+new #[Title('Modifica trimestre')] class extends Component {
     public Term $term;
+
+    /** Nome e date del trimestre, modificabili in cima alla pagina. */
+    public string $termName = '';
+
+    public string $termStartsOn = '';
+
+    public string $termEndsOn = '';
 
     public string $classe = '4B';
 
@@ -37,6 +44,40 @@ new #[Title('Pause del trimestre')] class extends Component {
     public function mount(Term $term): void
     {
         $this->term = $term;
+        $this->termName = $term->name;
+        $this->termStartsOn = $term->starts_on->toDateString();
+        $this->termEndsOn = $term->ends_on->toDateString();
+    }
+
+    /**
+     * Salva nome e date del trimestre (stesse regole della pagina Trimestri).
+     */
+    public function saveTerm(): void
+    {
+        $this->validate([
+            'termName' => ['required', 'string', 'max:50'],
+            'termStartsOn' => ['required', 'date'],
+            'termEndsOn' => ['required', 'date', 'after:termStartsOn'],
+        ], [
+            'termName.required' => 'Scrivi il nome del trimestre.',
+            'termStartsOn.required' => 'Scegli la data di inizio.',
+            'termEndsOn.required' => 'Scegli la data di fine.',
+            'termEndsOn.after' => "La fine deve essere dopo l'inizio.",
+        ]);
+
+        // Due trimestri non possono sovrapporsi: in un giorno deve valere un solo orario.
+        $overlap = Term::where('id', '!=', $this->term->id)
+            ->whereDate('starts_on', '<=', $this->termEndsOn)
+            ->whereDate('ends_on', '>=', $this->termStartsOn)
+            ->first();
+        if ($overlap) {
+            $this->addError('termStartsOn', "Le date si sovrappongono a «{$overlap->name}».");
+
+            return;
+        }
+
+        $this->term->update(['name' => $this->termName, 'starts_on' => $this->termStartsOn, 'ends_on' => $this->termEndsOn]);
+        Flux::toast(variant: 'success', text: 'Trimestre aggiornato.');
     }
 
     /**
@@ -96,6 +137,9 @@ new #[Title('Pause del trimestre')] class extends Component {
             $this->selectClasse($break->classe);
         }
         $this->edit($break->id);
+
+        // Porta in vista il modulo con la pausa da modificare.
+        $this->js("document.getElementById('form-pausa')?.scrollIntoView({ behavior: 'smooth', block: 'center' })");
     }
 
     #[Computed]
@@ -275,8 +319,21 @@ new #[Title('Pause del trimestre')] class extends Component {
 }; ?>
 
 <div class="mx-auto w-full max-w-5xl space-y-8">
-    <x-page-header :back="route('admin.terms')" back-label="Trimestri" :title="'Pause · '.$term->name"
-        :description="$term->starts_on->locale('it')->isoFormat('D MMM').' → '.$term->ends_on->locale('it')->isoFormat('D MMM YYYY').'. Il numero del turno si calcola da solo in base all\'orario.'" />
+    <x-page-header :back="route('admin.terms')" back-label="Trimestri" :title="$term->name"
+        :description="$term->starts_on->locale('it')->isoFormat('D MMM').' → '.$term->ends_on->locale('it')->isoFormat('D MMM YYYY').'. Qui cambi le date del trimestre e il suo orario settimanale.'" />
+
+    {{-- Nome e date del trimestre --}}
+    <section class="rounded-[1.75rem] bg-white p-5 ring-1 ring-zinc-200 dark:bg-zinc-900/60 dark:backdrop-blur-xl dark:ring-white/10">
+        <h2 class="mb-4 font-display text-xl font-normal tracking-tight text-white">Trimestre</h2>
+        <form wire:submit="saveTerm" class="grid gap-4 sm:grid-cols-4">
+            <flux:input wire:model="termName" label="Nome" />
+            <flux:input wire:model="termStartsOn" type="date" label="Inizio" />
+            <flux:input wire:model="termEndsOn" type="date" label="Fine" />
+            <div class="flex items-end">
+                <flux:button type="submit" variant="primary">Salva date</flux:button>
+            </div>
+        </form>
+    </section>
 
     {{-- Classe --}}
     <div class="inline-flex rounded-full bg-zinc-100 p-1 dark:bg-zinc-800">
@@ -310,7 +367,7 @@ new #[Title('Pause del trimestre')] class extends Component {
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto overflow-y-hidden py-2">
             <div class="min-w-[36rem]">
                 {{-- Intestazione dei giorni --}}
                 <div class="ml-12 grid" style="grid-template-columns: repeat({{ count($cal['days']) }}, minmax(0, 1fr))">
