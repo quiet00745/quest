@@ -1624,3 +1624,9 @@ Allora dovrebbe sistemare nella dashboard del prof, c'è scritto classe tutte, n
 c'è nelle slide e nel copione il fatto che si può mettere non disponibile il visore e anche il motivo. E poi nelle slide volevo che facessi vedere anche come si vede da iPad. E da computer. Quindi metti magari delle slide in più per mostrare queste cose.
 
 ---
+
+## 2026-12-08 22:30 — Claude Code
+
+Finisci sti pdf così facciamo il commit; Sì, unisci e fai il push
+
+---
