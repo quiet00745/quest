@@ -42,34 +42,42 @@
             'Si prenota e si annulla fino a trenta minuti prima. Se c\'è una gita, il prof chiude il giorno.',
             'Ogni regola è provata da più di centoquaranta test automatici. Ora vi spiego come funziona il sito.',
         ]],
-        ['Vasile', '7 · Come funziona: l\'allievo', 80, [
+        ['Vasile', '7 · Come funziona: l\'allievo', 55, [
             'Vi spiego come funziona il sito, partendo dall\'allievo. La home è la porta d\'ingresso: scorrendo, il visore 3D gira e si sposta con la pagina.',
             'L\'allievo entra con il suo account Google della scuola e, in dashboard, vede la sua prossima prenotazione, con il conto alla rovescia.',
             'In Prenota vede, per ogni pausa, i visori liberi, il suo e quelli occupati, che non si possono toccare. Se prova a prenderne un altro, l\'app lo ferma: ha già una prenotazione attiva. Può annullare la sua e prenotare un altro visore, con un tocco e una conferma.',
             'In Proposte suggerisce un\'app da comprare e vota quella di un compagno. Un voto a testa.',
         ]],
-        ['Filippo', '7 · Come funziona: il prof', 100, [
+        ['Filippo', '7 · Come funziona: il prof', 75, [
             'E il prof? Ha pagine tutte sue. In Proposte cambia lo stato di ogni proposta, per esempio approvata.',
-            'In Visori può segnare un visore come non disponibile: non si può più prenotare, e chi l\'aveva prenotato trova l\'avviso.',
+            'In Visori può segnare un visore come non disponibile e scrivere il motivo, per esempio «Batteria da sostituire»: non si può più prenotare, e chi l\'aveva prenotato trova l\'avviso.',
             'Nella pagina Prenotazioni vede le prenotazioni di tutti e può annullarne una: l\'allievo vede chi l\'ha annullata.',
             'Nei Prestiti c\'è un avviso quando un visore non è tornato. Se è tornato preme «Riportato bene»; se no preme «Non riportato» e l\'app blocca l\'allievo, che solo il prof può sbloccare.',
         ]],
-        ['Filippo', '8 · Per il prof', 45, [
+        ['Vasile', '8 · Su iPad', 25, [
+            'Lo stesso sito funziona anche su iPad e sui tablet: qui vedete la dashboard dell\'allievo, a schermo intero.',
+            'Si apre nel browser, il menu resta a sinistra e le schede si adattano allo schermo. Telefono, tablet o computer: è sempre la stessa app.',
+        ]],
+        ['Filippo', '9 · Dal computer', 25, [
+            'Dal computer il prof vede più cose insieme. Nella pagina Visori ogni visore ha il pulsante per segnarlo non disponibile, con il motivo: qui il visore 5 ha la batteria da sostituire.',
+            'Nella stessa pagina ci sono le segnalazioni aperte, i visori da caricare e pulire e, per ogni visore, la scheda con lo storico.',
+        ]],
+        ['Filippo', '10 · Per il prof', 45, [
             'Quindi Quest semplifica la vita anche al prof.',
             'Cambia gli orari delle pause a ogni trimestre, conferma o corregge la classe degli allievi, nomina degli aiutanti. Approva i prestiti, e nelle statistiche vede i visori e gli orari più usati, da esportare per la scuola.',
         ]],
-        ['Vasile', '9 · Come l\'abbiamo costruita', 30, [
+        ['Vasile', '11 · Come l\'abbiamo costruita', 30, [
             'L\'abbiamo costruita con Laravel, Livewire e Tailwind, lavorando con Claude Code.',
             'Le decisioni le abbiamo prese noi: Claude proponeva, noi sceglievamo e controllavamo nel browser e con i test. Ogni prompt è in prompt.md.',
         ]],
-        ['Filippo', '9 · Come l\'abbiamo costruita', 30, [
+        ['Filippo', '11 · Come l\'abbiamo costruita', 30, [
             'Su GitHub: un branch per ogni funzione, un commit per ogni passo, più di centottanta commit.',
             'Il repository è condiviso con il prof, e il .env non è mai stato caricato.',
         ]],
-        ['Vasile', '10 · Chiusura', 15, [
+        ['Vasile', '12 · Chiusura', 15, [
             'Quindi: meno attese, nessuna discussione e visori sempre pronti.',
         ]],
-        ['Filippo', '10 · Chiusura', 15, [
+        ['Filippo', '12 · Chiusura', 15, [
             'La pausa merita di più. Merita Quest. Grazie! Avete domande?',
         ]],
     ];
@@ -101,10 +109,10 @@
         <p class="mt-3 text-zinc-600">Presentazione di mercoledì 9 dicembre · {{ $duration($seconds()) }} · Vasile Negru e Filippo Marcon</p>
         <div class="mt-5 flex flex-wrap gap-3 text-sm">
             <span class="inline-flex items-center gap-2 rounded-full bg-[#d4ff3a] px-3 py-1 font-semibold text-black">
-                <span class="size-2 rounded-full bg-black"></span> Vasile · slide 1–3, 5, 7, 9, 10 · {{ $duration($seconds('Vasile')) }} · circa {{ $count('Vasile') }} parole
+                <span class="size-2 rounded-full bg-black"></span> Vasile · slide 1–3, 5, 7, 8, 11, 12 · {{ $duration($seconds('Vasile')) }} · circa {{ $count('Vasile') }} parole
             </span>
             <span class="inline-flex items-center gap-2 rounded-full bg-grape px-3 py-1 font-semibold text-white">
-                <span class="size-2 rounded-full bg-white"></span> Filippo · slide 4, 6–10 · {{ $duration($seconds('Filippo')) }} · circa {{ $count('Filippo') }} parole
+                <span class="size-2 rounded-full bg-white"></span> Filippo · slide 4, 6, 7, 9–12 · {{ $duration($seconds('Filippo')) }} · circa {{ $count('Filippo') }} parole
             </span>
         </div>
         <p class="mt-4 text-sm text-zinc-500">Consigli: non leggete parola per parola, usatelo per ripassare. Guardate la classe, non le slide. Le slide vanno dal tablet come PDF e il sito non si avvia: Vasile spiega la parte dell'allievo e Filippo quella del prof. Alle domande rispondete tutti e due.</p>

@@ -63,4 +63,24 @@ class DashboardTest extends TestCase
             ->assertDontSee('Richieste di accesso')
             ->assertSee('Prestiti da approvare');
     }
+
+    public function test_il_prof_vede_quanti_visori_sono_prenotati_e_non_la_scritta_classe_tutte(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-30 08:00'));   // lunedì
+        $term = Term::create(['name' => '1° trimestre', 'starts_on' => '2026-09-14', 'ends_on' => '2026-12-23']);
+        $break = SchoolBreak::create([
+            'term_id' => $term->id, 'classe' => '4B', 'weekday' => 1,
+            'position' => 1, 'starts_at' => '10:55', 'ends_at' => '11:05',
+        ]);
+        $booked = Headset::create(['name' => 'Quest 1']);
+        Headset::create(['name' => 'Quest 2']);
+        $student = User::factory()->create(['classe' => '4B']);
+        Booking::create(['user_id' => $student->id, 'headset_id' => $booked->id, 'break_id' => $break->id, 'date' => '2026-11-30']);
+        $prof = User::factory()->create(['role' => 'admin', 'classe' => null]);
+
+        $this->actingAs($prof)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('01 prenotati')
+            ->assertDontSee('Classe tutte');
+    }
 }

@@ -10,7 +10,7 @@
     I testi stanno sempre nella metà opposta (.slide-body), così non si sovrappongono mai al visore.
     In stampa il 3D non si vede: al suo posto c'è un'immagine dello stesso visore, nella stessa metà.
 
-    Schermate vere (08/12): sulle slide con data-shot (3, 4, 6, 8) il visore si dissolve e nella sua metà
+    Schermate vere (08/12): sulle slide con data-shot (3, 4, 6, 8, 9, 10) il visore si dissolve e nella sua metà
     c'è uno screenshot reale dell'app dentro una cornice (telefono o finestra del browser), con una didascalia.
     Gli screenshot sono in public/images/slide/ e si rifanno con l'app avviata e i dati di prova
     (dati di prova creati dai pulsanti della pagina di accesso): filippo@quest.test (allievo IFTS) per le pagine dell'allievo, prof@quest.test per quelle admin.
@@ -79,6 +79,8 @@
         .browser-bar i { width: .6rem; height: .6rem; border-radius: 999px; background: #3a3a42; }
         .browser-bar span { margin: 0 auto; padding-right: 2rem; font-size: clamp(.65rem, .85vw, .85rem); color: #8E8E93; }
         .browser img { display: block; width: 100%; height: auto; }
+        .tablet { width: 100%; padding: .55rem; border-radius: 1.7rem; background: #0b0b0d; box-shadow: 0 30px 80px -20px rgba(124, 77, 255, .5), 0 0 0 1px rgba(255, 255, 255, .18); }
+        .tablet img { display: block; width: 100%; height: auto; border-radius: 1.2rem; }
         .phones { display: flex; align-items: center; justify-content: center; gap: 1.4rem; }
         .phone { height: min(66vh, 40vw); aspect-ratio: 390 / 844; padding: .4rem; border-radius: 2.2rem; background: #0b0b0d; box-shadow: 0 30px 80px -20px rgba(124, 77, 255, .5), 0 0 0 1px rgba(255, 255, 255, .18); }
         .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 1.8rem; }
@@ -289,7 +291,52 @@
         <aside class="notes"><b>Come funziona · 3 min.</b> Vasile racconta la parte dell'allievo, Filippo quella del prof. Si parla guardando le slide: il sito non si apre.</aside>
     </section>
 
-    {{-- 8 · Per il prof — Filippo --}}
+    {{-- 8 · Su iPad — Vasile --}}
+    <section class="slide" data-shot data-model="left" data-theta="2290" data-phi="78" data-scale="0.95">
+        <div class="shot-wrap left">
+            <figure class="shot w-full">
+                <div class="tablet">
+                    <img src="{{ asset('images/slide/ipad-dashboard.webp') }}" alt="Dashboard di Quest su iPad: prenotazione, visori liberi e avviso">
+                </div>
+            </figure>
+            <p class="shot-caption">Su iPad: la dashboard dell'allievo</p>
+        </div>
+        <div class="slide-body">
+            <p class="{{ $label }}">Su iPad</p>
+            <h2 class="{{ $title }}">Lo stesso sito, anche sul tablet.</h2>
+            <ul class="mt-8 space-y-3 {{ $body }}">
+                <li>Si apre nel browser: niente da installare.</li>
+                <li>Il menu resta a sinistra e le schede si adattano allo schermo.</li>
+                <li>Si può aggiungere alla schermata Home e usare a schermo intero, come un'app.</li>
+            </ul>
+        </div>
+        <aside class="notes"><b>Vasile · 25 s.</b> Telefono, tablet e computer: è sempre la stessa app.</aside>
+    </section>
+
+    {{-- 9 · Dal computer — Filippo --}}
+    <section class="slide" data-shot data-model="right" data-theta="2390" data-phi="80" data-scale="1">
+        <div class="shot-wrap right">
+            <figure class="shot w-full">
+                <div class="browser">
+                    <div class="browser-bar"><i></i><i></i><i></i><span>Quest · Visori (il prof)</span></div>
+                    <img src="{{ asset('images/slide/pc-visori.webp') }}" alt="Pagina Visori del prof dal computer: visori, segnalazioni e motivo di non disponibilità">
+                </div>
+            </figure>
+            <p class="shot-caption">Dal computer: la pagina Visori del prof</p>
+        </div>
+        <div class="slide-body">
+            <p class="{{ $label }}">Dal computer</p>
+            <h2 class="{{ $title }}">Sul computer il prof ha tutto sotto mano.</h2>
+            <ul class="mt-8 space-y-3 {{ $body }}">
+                <li><span class="text-white">Visore non disponibile:</span> un pulsante e il motivo, per esempio «Batteria da sostituire».</li>
+                <li><span class="text-white">Prenotazioni:</span> quelle future di quel visore si annullano e chi le aveva trova l'avviso.</li>
+                <li><span class="text-white">Nella stessa pagina:</span> segnalazioni aperte, visori da caricare e pulire, scheda e storico.</li>
+            </ul>
+        </div>
+        <aside class="notes"><b>Filippo · 25 s.</b> Il visore 5 della schermata è un dato di prova: «Non disponibile: Batteria da sostituire».</aside>
+    </section>
+
+    {{-- 10 · Per il prof — Filippo --}}
     <section class="slide" data-shot data-model="left" data-theta="2490" data-phi="74" data-scale="0.95">
         <div class="shot-wrap left">
             <figure class="shot w-full">
@@ -308,14 +355,14 @@
                 <li><span class="text-white">Utenti:</span> conferma o corregge la classe, nomina i subadmin e sceglie cosa possono fare.</li>
                 <li><span class="text-white">Prenotazioni:</span> vede quelle di tutti e le annulla se serve.</li>
                 <li><span class="text-white">Prestiti:</span> approva, il giorno della riconsegna preme «Riportato bene» o «Non riportato», sblocca chi è bloccato.</li>
-                <li><span class="text-white">Visori:</span> guasti, segnalazioni, ricarica e storico.</li>
+                <li><span class="text-white">Visori:</span> li segna non disponibili e scrive il motivo, segnalazioni, ricarica e storico.</li>
                 <li><span class="text-white">Statistiche:</span> visori e orari più usati, esportazione Excel e PDF.</li>
             </ul>
         </div>
         <aside class="notes"><b>Filippo · 45 s.</b> Se c'è tempo aprite /admin/statistiche.</aside>
     </section>
 
-    {{-- 9 · Come l'abbiamo costruita — insieme --}}
+    {{-- 11 · Come l'abbiamo costruita — insieme --}}
     <section class="slide" data-model="right" data-theta="2910" data-phi="78" data-scale="1">
         <img src="{{ asset('images/quest3-render.webp') }}" alt="" class="print-headset absolute top-[12%] right-[3%] hidden h-[76%] w-[44%] object-contain">
         <div class="slide-body">
@@ -331,7 +378,7 @@
         <aside class="notes"><b>Vasile 30 s, Filippo 30 s.</b> Spiegate i permessi che avete dato ai collaboratori e perché.</aside>
     </section>
 
-    {{-- 10 · Chiusura — insieme --}}
+    {{-- 12 · Chiusura — insieme --}}
     <section class="slide" data-model="left" data-theta="3210" data-phi="80" data-scale="1.15">
         <div class="pointer-events-none absolute inset-0">
             <div class="aurora-blob absolute left-[30%] top-[20%] h-[60%] w-[60%] rounded-full bg-grape/40 blur-[140px]"></div>
