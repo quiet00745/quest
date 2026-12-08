@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,7 +22,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int $id
  * @property string $name
  * @property string $email
- * @property Carbon|null $email_verified_at
+ * @property CarbonInterface|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -32,7 +33,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $google_id
  * @property string|null $classe '4B', 'IFTS' o null (prof)
  * @property string $role 'studente', 'subadmin' o 'admin'
- * @property array|null $permissions permessi del subadmin scelti dal prof
+ * @property list<string>|null $permissions permessi del subadmin scelti dal prof
  * @property Carbon|null $blocked_at pieno = bloccato per prestito in ritardo
  * @property string $status 'approvato' per tutti (dal 01/12 non c'è più l'approvazione del prof; prima anche 'in_attesa' e 'rifiutato')
  */
@@ -110,16 +111,25 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             && in_array($permission, $this->permissions ?? [], true);
     }
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
+    /**
+     * @return HasMany<Loan, $this>
+     */
     public function loans(): HasMany
     {
         return $this->hasMany(Loan::class);
     }
 
+    /**
+     * @return HasMany<AppProposal, $this>
+     */
     public function proposals(): HasMany
     {
         return $this->hasMany(AppProposal::class);
@@ -127,6 +137,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     /**
      * Le proposte che l'utente ha votato.
+     *
+     * @return BelongsToMany<AppProposal, $this>
      */
     public function votedProposals(): BelongsToMany
     {

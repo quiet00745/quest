@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
 use Throwable;
 
 /**
@@ -40,7 +41,10 @@ class GoogleLoginController extends Controller
                 ->withErrors(['google' => "L'accesso con Google non è ancora attivo: entra con email e password oppure registrati."]);
         }
 
-        return Socialite::driver('google')
+        /** @var GoogleProvider $google */
+        $google = Socialite::driver('google');
+
+        return $google
             ->with(['hd' => config('quest.school_domain'), 'prompt' => 'select_account'])
             ->redirect();
     }

@@ -9,6 +9,7 @@ use App\Models\Loan;
 use App\Models\SchoolBreak;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -178,8 +179,10 @@ class BookingService
     /**
      * Prenotazioni non annullate dello stesso visore, nello stesso giorno, in orari che si sovrappongono.
      * Due intervalli si sovrappongono se uno inizia prima che l'altro finisca e viceversa.
+     *
+     * @return Collection<int, Booking>
      */
-    private function overlappingBookings(Headset $headset, SchoolBreak $break, CarbonInterface $date)
+    private function overlappingBookings(Headset $headset, SchoolBreak $break, CarbonInterface $date): Collection
     {
         return $headset->bookings()
             ->notCancelled()

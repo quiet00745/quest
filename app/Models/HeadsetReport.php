@@ -26,22 +26,35 @@ class HeadsetReport extends Model
         return ['resolved_at' => 'datetime'];
     }
 
+    /**
+     * @return BelongsTo<Headset, $this>
+     */
     public function headset(): BelongsTo
     {
         return $this->belongsTo(Headset::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function resolver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resolved_by');
     }
 
-    /** Solo quelle ancora da risolvere. */
+    /**
+     * Solo quelle ancora da risolvere.
+     *
+     * @param  Builder<HeadsetReport>  $query
+     */
     public function scopeOpen(Builder $query): void
     {
         $query->whereNull('resolved_at');

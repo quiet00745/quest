@@ -29,16 +29,25 @@ class Booking extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Headset, $this>
+     */
     public function headset(): BelongsTo
     {
         return $this->belongsTo(Headset::class);
     }
 
+    /**
+     * @return BelongsTo<SchoolBreak, $this>
+     */
     public function schoolBreak(): BelongsTo
     {
         return $this->belongsTo(SchoolBreak::class, 'break_id');
@@ -46,6 +55,8 @@ class Booking extends Model
 
     /**
      * Solo le prenotazioni non annullate.
+     *
+     * @param  Builder<Booking>  $query
      */
     public function scopeNotCancelled(Builder $query): void
     {

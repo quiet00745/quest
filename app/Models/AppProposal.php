@@ -37,6 +37,8 @@ class AppProposal extends Model
 
     /**
      * Chi ha fatto la proposta.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -45,6 +47,8 @@ class AppProposal extends Model
 
     /**
      * Chi ha votato la proposta (tabella proposal_votes, un voto a testa).
+     *
+     * @return BelongsToMany<User, $this>
      */
     public function voters(): BelongsToMany
     {

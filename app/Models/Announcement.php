@@ -23,6 +23,9 @@ class Announcement extends Model
         return ['ends_on' => 'date'];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
