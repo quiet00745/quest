@@ -1654,3 +1654,9 @@ Sì, crea il tag
 spegni il sito, ti chiedero io quando riaccenderlo
 
 ---
+
+## 2026-12-09 10:28 — Claude Code
+
+mandami il link per il copione e le slide
+
+---
