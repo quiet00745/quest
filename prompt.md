@@ -1636,3 +1636,9 @@ Finisci sti pdf così facciamo il commit; Sì, unisci e fai il push
 ACCENDI IL SITO
 
 ---
+
+## 2026-12-09 10:18 — Claude Code
+
+metti l'account di vasile come amministratore uguale al prof
+
+---
