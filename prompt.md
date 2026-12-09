@@ -1648,3 +1648,9 @@ metti l'account di vasile come amministratore uguale al prof
 Sì, crea il tag
 
 ---
+
+## 2026-12-09 10:22 — Claude Code
+
+spegni il sito, ti chiedero io quando riaccenderlo
+
+---
