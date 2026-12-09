@@ -1630,3 +1630,9 @@ c'è nelle slide e nel copione il fatto che si può mettere non disponibile il v
 Finisci sti pdf così facciamo il commit; Sì, unisci e fai il push
 
 ---
+
+## 2026-12-09 10:14 — Claude Code
+
+ACCENDI IL SITO
+
+---
